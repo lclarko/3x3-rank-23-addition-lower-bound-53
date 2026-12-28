@@ -1,0 +1,1972 @@
+% Standalone manuscript. The figures, tables, programs and references are typeset here.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=27mm,top=25mm,bottom=26mm,includeheadfoot,
+            headheight=14pt,headsep=5mm,footskip=8mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,microtype}
+\usepackage[unicode,hidelinks,bookmarksnumbered,bookmarksopen,bookmarksopenlevel=1]{hyperref}
+\hypersetup{pdfauthor={Lane Clark},
+  pdftitle={A lower bound of 53 additions. Rank-23 multiplication of 3 \texttimes{} 3 integer matrices in the ordinary basis},
+  pdfsubject={Preprint. Version 1. 27 December 2026},
+  pdfkeywords={matrix multiplication, additive complexity, bilinear algorithms, tensor rank, linear circuits, finite fields}}
+\newcommand{\maintitle}{A lower bound of 53 additions}
+\title{\maintitle\\[4pt]
+  \large\normalfont Rank-23 multiplication of \(3\times3\) integer matrices in the ordinary basis}
+\author{Lane Clark}
+\date{Preprint\enspace\(\cdot\)\enspace v1\enspace\(\cdot\)\enspace 27 December 2026}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape\maintitle}
+\fancyhead[R]{\small Lane Clark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.27pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt plus .5pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.10}
+\linespread{1.035}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\DeclareMathSizes{10}{10}{8}{8}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\predisplaypenalty=10000 \postdisplaypenalty=400
+\raggedbottom
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}
+  {-2.6ex plus -.6ex minus -.4ex}{1.12ex plus .3ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}
+  {-2.1ex plus -.5ex minus -.3ex}{.92ex plus .2ex}{\normalfont\large\bfseries}}
+\long\def\@makecaption#1#2{\vskip4pt\small
+  \sbox\@tempboxa{\textbf{#1.}\enspace #2}%
+  \ifdim\wd\@tempboxa>\hsize
+    \textbf{#1.}\enspace #2\par
+  \else\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip4pt}
+\def\@begintheorem#1#2{\trivlist\item[\hskip\labelsep
+  \normalfont\bfseries #1\ #2.]\itshape}
+\def\@opargbegintheorem#1#2#3{\trivlist\item[\hskip\labelsep
+  \normalfont\bfseries #1\ #2\ \textnormal{(#3)}.]\itshape}
+\renewcommand{\@maketitle}{\par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip 1.05em
+  {\large\@author\kern.3em\linkedid\par}\vskip .18em
+  {\small\href{mailto:research@clustroid.ca}{\texttt{research@clustroid.ca}}\par}\vskip .24em
+  {\small\@date\par}\endgroup\vskip 7pt}
+\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\qed}{\unskip\nobreak\hskip .7em plus 1fill\hbox{\setlength{\fboxsep}{0pt}\fbox{\rule{0pt}{.53em}\rule{.53em}{0pt}}}}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\smallskip}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Mat}{\mathcal M}
+\newcommand{\T}{\mathsf T}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\GL}{\operatorname{GL}_3(\F)}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\sect}[1]{\S\ref{#1}}
+\newcommand{\app}[1]{Appendix~\ref{#1}}
+\newcommand{\thm}[1]{Theorem~\ref{#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\gate}[6]{\ensuremath{#1_{#2}=#3#1_{#4}#5#1_{#6}}}
+\newcommand{\portrow}[2]{\(#1\)& #2}
+\newcommand{\outputwires}[1]{(#1)}
+\newcommand{\transport}[4]{\ensuremath{#1^{#4}\mid #2,#3}}
+\newcommand{\qop}[1]{\ensuremath{(#1)}}
+\newcommand{\basisrow}[3]{#1 & #2 & \(#3\)}
+
+% The linked vector mark uses the published title block.
+\newcommand{\ink}[1]{\ifdefined\XeTeXversion\special{pdf:content #1}\else
+  \ifdefined\pdfextension\pdfextension literal {#1}\else\pdfliteral{#1}\fi\fi}
+% A vector-only box needs an explicit annotation with xdvipdfmx.
+\newcommand{\linkedid}{%
+  \ifdefined\XeTeXversion
+    \special{pdf:ann width 10.08bp height 9.28bp depth .8bp
+      << /Subtype /Link /Border [0 0 0]
+         /A << /S /URI /URI (https://orcid.org/0009-0007-3752-2848) >> >>}%
+    \orcidmark
+  \else
+    \href{https://orcid.org/0009-0007-3752-2848}{\orcidmark}%
+  \fi}
+% ORCID iD icon, ORCID/orcid-angular, src/assets/vectors/orcid.logo.icon.svg
+% Git blob 8aec5959e5a713db6aef4c4ed7a74783cc7a56a0, original geometry and colours.
+\newcommand{\orcidmark}{\raisebox{-.8bp}[9.28bp][.8bp]{\makebox[10.08bp][l]{\ink{q .14 0 0 -.14 0 10.08 cm
+.6509803922 .8078431373 .2235294118 rg
+72 36 m
+72 55.884375 55.884375 72 36 72 c
+16.115625 72 0 55.884375 0 36 c
+0 16.115625 16.115625 0 36 0 c
+55.884375 0 72 16.115625 72 36 c
+h f
+1 0 0 1 18.868966 12.910345 cm 1 1 1 rg
+5.03734929 39.1250878 m 0.695429861 39.1250878 l 0.695429861 9.14431787 l 5.03734929 9.14431787 l 5.03734929 22.6930505 l 5.03734929 39.1250878 l h f
+11.409257 9.14431787 m
+23.1380784 9.14431787 l
+34.303014 9.14431787 39.2088191 17.0664074 39.2088191 24.1486995 c
+39.2088191 31.846843 33.1470485 39.1530811 23.1944669 39.1530811 c
+11.409257 39.1530811 l
+11.409257 9.14431787 l
+h
+15.7511765 35.2620194 m
+22.6587756 35.2620194 l
+32.49858 35.2620194 34.7541226 27.8438084 34.7541226 24.1486995 c
+34.7541226 18.1301509 30.8915059 13.0353795 22.4332213 13.0353795 c
+15.7511765 13.0353795 l
+15.7511765 35.2620194 l
+h f
+5.71401206 2.90182329 m
+5.71401206 4.441452 4.44526937 5.72914146 2.86638958 5.72914146 c
+1.28750978 5.72914146 0.0187670918 4.441452 0.0187670918 2.90182329 c
+0.0187670918 1.33420133 1.28750978 0.0745051096 2.86638958 0.0745051096 c
+4.44526937 0.0745051096 5.71401206 1.36219458 5.71401206 2.90182329 c
+h f
+Q}}}}
+% Match the title and abstract spacing without changing the body geometry.
+\AddToHook{env/abstract/begin}{\setlength{\topsep}{7pt}}
+\begin{document}
+{\linespread{1.04}\selectfont
+ \settoheight{\topskip}{\LARGE\bfseries\maintitle}%
+ \addtolength{\topskip}{1mm}%
+ \maketitle}
+\begin{abstract}
+How many additions are needed when the number of products is already optimal?
+We prove that multiplying arbitrary \(3\times3\) integer matrices with 23 bilinear
+products requires at least 53 additions or subtractions. We count separate linear
+programs for the two inputs and the output, in ordinary coordinates, with reuse
+of intermediate results. A signed program uses 55. The main step is to show that
+each of the three lists of forms in an active binary formula of length 23 needs
+at least 13 additions when computed from nine coordinates. Bounds for restricted
+matrix products limit how often the forms can lie in any subspace. We use these
+limits to enumerate the lists that a shorter program could supply, then rule out
+every completion of each list by the other two. The proof is computer-assisted.
+Lean checks the lower bound given 167 cited inequalities and four finite coverage
+statements. We justify the coverage by a separate exhaustive computation.
+\end{abstract}
+\noindent{\small\textit{Keywords}\quad Matrix multiplication \(\cdot\) additive complexity
+\(\cdot\) bilinear algorithms \(\cdot\) linear circuits\par}
+
+\section{Introduction}\label{intro}
+The standard algorithm for multiplying two \(3\times3\) matrices uses
+27 multiplications and 18 additions. With 23 multiplications, a single product may contribute to
+several output entries. The linear forms to be multiplied also become more
+expensive. If two of them involve the same sum, we can form it once and use it
+twice. How far can such sharing go?
+
+Let \(C_{23}\) be the least number of additions and subtractions for one
+multiplication of arbitrary \(3\times3\) integer matrices \(A,B\). We prepare
+the two inputs separately, take exactly 23 products of the prepared forms and
+linearly combine the products to give \(AB\). We start and finish with the
+ordinary entries. Signs and copies are free. A sum or difference costs one
+however often it is used.
+
+\begin{theorem}\label{main}
+In this model,
+\[
+                       53\ \leq\ C_{23}\ \leq\ 55 .
+\]
+The lower bound holds even if every use of a wire may carry an arbitrary
+integer multiplier at no cost. The upper bound uses only signs.
+\end{theorem}
+
+The key is to put the entire burden of a contradiction on \emph{one} list of
+23 forms. Suppose that 52 additions suffice. Reduce the program modulo two.
+If all 23 products survive, reversing the output computation saves at least
+14 additions. That leaves at most 38 for three forward computations from
+nine inputs each. Some list therefore costs at most twelve. We shall rule out
+such a list without imposing \emph{any} cost limit on the other two.
+
+\subsection{What one restriction tells us}\label{openingexample}
+Suppose we know just the first forms \(u_t(A)\) of the products
+\(u_t(A)v_t(B)\). Over the two-element field, set
+\[
+ A=\lambda J,\qquad
+ J=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}.
+\]
+The form \(a_{02}+a_{11}\) vanishes, as does \(a_{00}\), whereas \(a_{20}\)
+becomes \(\lambda\). We number rows and columns from zero. At \(\lambda=1\)
+the output is \(B\) with its rows reversed. It still contains nine independent
+entries. Each surviving product supplies only one linear form of \(B\), so
+at most fourteen of the 23 slots can disappear. A form used in three slots
+takes all three with it when it vanishes.
+
+With exactly nine survivors, their second forms and their output
+matrices must each be independent. We will return to this very \(J\) when one
+list resists the main exclusion test.
+
+Now allow \(A\) to vary in a subspace. The number of products still needed
+can be much harder to find. Here earlier work on \emph{multiplicative}
+complexity gives a large collection of constraints on the \emph{additive}
+problem. A program with twelve additions has at most 21 distinct wires, including
+its nine inputs. To meet 23 requests it must repeat some values. We first place
+the repetitions, then ask which further requests a program could meet without
+putting too many slots in any one subspace. An intermediate value that is never
+requested costs an addition but occupies no slot. Keeping these two accounts
+separate is essential.
+
+\subsection{Prior bounds and scope}\label{prior}
+Wang \cite{wang} classified restrictions on one input by symmetry.
+Rudich and Rousseau \cite{rr,rrcode} bounded all 496 classes for binary
+\(3\times3\) multiplication and proved a lower bound of 22 products.
+Tomar \cite{tomar} and the subsequent account by Tomar, Rousseau and
+Rudich \cite{trr} establish that the rank over \(\F\) and over \(\Z\)
+is 23. This settles how many products survive, but the earlier table
+also limits how their labels can be distributed. We use those earlier
+bounds and treat the hypothetical length 22 as well.
+
+Tomar, Rousseau and Rudich \cite[\S6]{trr} exclude first lists computable
+with at most eleven XORs, reporting \(13\,898\) candidates after initial
+tests. A lower bound of twelve per list gives \(3\cdot12+14=50\) additions
+with sharing. They distinguish the search from the Lean proof of the
+cost implication \cite{addlb}. We extend the exclusion through
+\emph{twelve} XORs for active 23-term formulas, checking all smaller
+budgets in the same enumeration.
+
+Karunaratne and Idamekorala \cite{ki} and Sidebottom \cite{side} give
+55-addition algorithms. The signed program in \app{circuit} also
+shows that thirteen is sharp for a single binary list.
+
+In changed bases Nielsen \cite[pp.~11--12]{nielsen} uses \(12+12+28=52\)
+additions per recursive step. Both Stapleton and Perminov \cite{sp}
+and Sidebottom \cite[\S4, Table~1]{side51} give examples costing 51
+per step. For one ordinary multiplication, basis conversions bring
+the former to \(51+5=56\) and the first example in Sidebottom's table
+to \(51+11=62\). We charge all such conversions in \(C_{23}\).
+
+\lead{Where completeness enters}
+Section~\ref{path} shows why the search cannot lose a circuit by
+reordering its gates. Section~\ref{high} treats the lists for which
+we drop the gate budget. The two computations meet in \sect{finish}.
+
+\section{Three linear programs and one short list}\label{reduction}
+
+\subsection{The model}
+A linear program starts with an ordered tuple of inputs. Each gate appends
+\(\epsilon x+\delta y\), where \(x,y\) are earlier wires and
+\(\epsilon,\delta\in\{-1,1\}\). The two parents may coincide. The outputs
+are signed selections of available wires. A wire may be read any number of
+times. The cost is the number of gates, including doublings, unused gates and
+intermediate sums that are never selected. Coefficients of the resulting
+forms and intermediate integers have no size restriction. In the
+\emph{weighted} model gate coefficients and selection multipliers may be any
+integers.
+
+Two such programs start from the nine entries of \(A\) and of \(B\),
+respectively, in row order. Each selects 23 outputs. The \(t\)-th output of
+one is multiplied by the \(t\)-th output of the other. The third program,
+the decoder, starts with these 23 products and returns nine outputs in row
+order. The additive cost \(C\) is the sum of the three program lengths.
+Neither mixed preparations involving both \(A\) and \(B\), nor division,
+nor extra information passed to the decoder is allowed. A change of
+coordinates implemented within the programs costs its gates.
+
+Write \(\pair{U}{A}=\sum_{i,j} U_{ij}a_{ij}\). Let \(U_t,V_t\) be the
+matrices of the two input forms at slot \(t\), and let \(D_t\) give the
+coefficients of the \(t\)-th product in the nine ordinary output entries.
+Correctness for all \(A,B\) means
+\begin{equation}\label{formula}
+                 AB=\sum_t \pair{U_t}{A}\pair{V_t}{B}D_t .
+\end{equation}
+To see the exact test, take \(A=E_{ij}\), \(B=E_{\ell k}\) to be matrix
+units and read output \((p,q)\). We get
+\begin{equation}\label{coeff}
+ \sum_t (U_t)_{ij}(V_t)_{\ell k}(D_t)_{pq}
+       =\delta_{ip}\delta_{j\ell}\delta_{kq}.
+\end{equation}
+There are \(9^3=729\) equations. They suffice by bilinearity, since the
+action of each linear program is determined by its values on unit vectors.
+
+\subsection{Parity and the two transposes}\label{parity}
+Reduce all the coefficients and wires modulo two. Even a weighted gate
+becomes an exclusive or (XOR), a copy or zero. We now work in
+\(\Mat=\F^{3\times3}\). Delete a slot if any of \(U_t,V_t,D_t\) is zero.
+For a zero decoder column this is valid even if the product feeds several
+gates and cancels only at the outputs. Substitute zero for the deleted decoder
+inputs and simplify copies and zeros. The remaining formula is \emph{active},
+meaning that the three labels in each remaining slot are nonzero. Let \(n\)
+be its length. We keep repeated slots.
+
+For an ordered list \(L\) of matrices in \(\Mat\), let \(\ell(L)\) be the
+minimum number of XOR gates needed to supply all its forms from the nine
+ordinary bits. Reordering or repeating a request is free. To put all three
+lists on the same footing write
+\[
+        u_t=U_t,\qquad v_t=V_t,\qquad w_t=D_t^{\T}.
+\]
+Indeed, testing \eqref{formula} against a third matrix \(X\) by the trace gives
+\begin{equation}\label{trace}
+  \tr(ABX)=\sum_t\pair{u_t}{A}\pair{v_t}{B}\pair{w_t}{X}.
+\end{equation}
+\clearpage
+We call each of \(u,v,w\) a \emph{leg}. Cyclic rotation permutes the legs.
+Transposing the factors and reversing their order also preserves the trace.
+For instance, the reflection
+\begin{equation}\label{reflect}
+            (u,v,w)\longmapsto(w^{\T},v^{\T},u^{\T})
+\end{equation}
+makes the first labels \(u_t\) the \emph{direct} output matrices, unchanged.
+Here and below a spatial transpose acts on each \(3\times3\) label. It only
+permutes the nine input wires.
+
+We apply the transposition principle as in \cite[\S6]{trr}, counting only
+the \(n\) surviving products. Tomar formalizes the reversal in
+\texttt{AddLB.Transpose} \cite{addlb}.
+
+\begin{lemma}[Reversing the decoder]\label{reverse}
+Every correct signed or weighted program satisfies
+\begin{equation}\label{total}
+      C\ \geq\ \ell(u)+\ell(v)+\ell(w)+n-9 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two preparations modulo two supply the surviving requests.
+In the simplified decoder retain only gates leading to a final selection.
+Let \(g\) be their number. Each of the \(n\) inputs has a nonzero column,
+hence at least one use. The nine outputs are nonzero functions, by testing
+matrix units. Count uses at the \(n+g\) vertices, with multiplicity, including
+the final selections. There are \(2g+9\).
+
+Put a new variable at each final selection. Sweep backwards. Each vertex
+sums the contributions from its uses and passes the result to each parent.
+With \(h\) uses the sum needs at most \(h-1\) XORs. At input \(t\) the
+coefficient of each new variable is the parity of the paths to the
+corresponding output, hence the corresponding entry of \(D_t\).
+Thus the transposed linear circuit costs at most
+\[
+             \sum(h-1)=2g+9-(n+g)=g+9-n .
+\]
+The spatial transpose turning \(D_t\) into \(w_t\) is just the input
+permutation described above. This proves \eqref{total}.
+\end{proof}
+
+\subsection{The binary assertion}
+\begin{theorem}[One leg]\label{leg}
+Let \eqref{trace} hold over \(\F\) with all slots active. For each leg \(L\),
+\[
+       \ell(L)\geq 13\quad\mathrm{if}\ n=23,\qquad
+       \ell(L)\geq 14\quad\mathrm{if}\ n=22 .
+\]
+There is no active formula with \(n<22\).
+\end{theorem}
+
+By rotation it suffices to study \(u\). Throughout the proof, saying that a
+list \emph{has a completion} means that some \(v,w\) make \eqref{trace}
+hold. We impose no bound on the cost of producing them. The length-22
+assertion is conditional on such a formula. The rank theorem
+\cite{tomar,trr} would make this case vacuous. Retaining it lets us see
+precisely how much of the earlier rank information suffices.
+
+\begin{proof}[Proof of \thm{main} from \thm{leg}]
+There are at most 23 surviving slots. By Lemma~\ref{reverse}, the two
+remaining cases give
+\begin{equation}\label{sumcases}
+\begin{array}{c@{\qquad}l}
+n=23 & C\geq 3\cdot13+(23-9)=53 ,\\
+n=22 & C\geq 3\cdot14+(22-9)=55 .
+\end{array}
+\end{equation}
+In particular a cost of 52 would require one leg of cost at most twelve
+at length 23 or at most thirteen at length 22. The signed circuit of
+\app{circuit} has cost \(14+13+28=55\). The set of attainable signed
+costs is therefore nonempty and has a least element.
+\end{proof}
+
+\clearpage
+\section{Two tests for a completion}\label{tests}
+
+The first test combines all nine output identities at once.
+The second keeps track of a particular slot across several evaluations.
+Both work even when some labels are equal.
+
+\subsection{Substituting matrices for coefficients}
+Use \eqref{reflect} to regard the proposed first labels \(u_t\) as direct
+outputs. Select nine binary \(3\times3\) blocks \(F_{ij}\). Define the linear map
+\(F(Y)=\sum_{i,j}Y_{ij}F_{ij}\), and let \(\mathcal F=[F_{ij}]_{i,j=0}^2\)
+be the \(9\times9\) block matrix.
+
+\begin{lemma}[Block test]\label{block}
+For a list having a completion and any such choice of blocks,
+\begin{equation}\label{blockineq}
+                    3\rank\mathcal F\ \leq\ \sum_t\rank F(u_t).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply \(F\) to the matrix on each side of \eqref{formula} in the reflected
+orientation. Form the \(27\times27\) matrix of coefficients, with a
+\(3\times3\) block for each pair of input entries. The block at
+\((i,k),(\ell,j)\) on the left is \(\delta_{k\ell}F_{ij}\).
+Grouping the indices by \(k\) and \(\ell\) gives three copies of
+\(\mathcal F\) on the diagonal. Each slot contributes the Kronecker
+product of an outer product of its unknown input forms with \(F(u_t)\).
+Its rank is at most \(\rank F(u_t)\). Now use subadditivity of rank.
+\end{proof}
+
+For \(F_{ij}=E_{ji}\), the large block matrix \(\mathcal F\) is a
+permutation matrix. We obtain
+\begin{equation}\label{ranktotal}
+                        \sum_t\rank u_t\geq 27 .
+\end{equation}
+This is the split-flattening inequality of Yang et al.\
+\cite[\S4.1, Eq.~(4.2)]{yang}, also used by Tomar
+\cite[Lemma~4.1]{tomar}. The example in \sect{chain} needs only
+this choice. For other lists we choose the blocks to reduce the ranks
+on the right of \eqref{blockineq}.
+
+\subsection{Following one slot}\label{following}
+Return to \(u\) as the first input leg. Say that \(Q\in\Mat\) \emph{hits}
+slot \(t\) if \(\pair{u_t}{Q}=1\), and let \(h_Q\) count the hits.
+Putting \(A=Q\) leaves the linear map \(M_Q\colon B\mapsto QB\),
+of rank \(r_Q=3\rank Q\) since the columns are independent inputs.
+
+Fix one occurrence hit by \(Q\), and write \(v\) for its second linear
+form and \(Z\) for its direct output matrix. Deleting this occurrence gives
+the necessary condition
+\begin{equation}\label{onetest}
+           \rank\bigl(M_Q-Zv\bigr)<h_Q,\qquad (Zv)(B)=v(B)Z .
+\end{equation}
+The same pair \((v,Z)\) must pass every test hitting this occurrence.
+
+We apply Tomar's tests \cite[\S7]{tomar} to the initial contraction,
+before assigning any companion pairs. Our map goes from the second
+input to the ordinary output, with column \(Z\) and row \(v\).
+Tomar traces the tight and one-spare cases to D'Ambrosio's binary
+row restrictions \cite[Lemmas~2--3]{da} and Wang's column restrictions
+over \(\mathbb F_3\) \cite[Lemma~4.1]{wang21}.
+
+\begin{lemma}[Tight evaluations]\label{saturation}
+If \(h_Q=r_Q\), then \(Z\in\im M_Q\), \(v\) vanishes on \(\ker M_Q\),
+and \(v(B)=1\) whenever \(QB=Z\). If \(h_Q=r_Q+1\) and
+\(Z\notin\im M_Q\), then \(v\) vanishes on \(\ker M_Q\).
+\end{lemma}
+\begin{proof}
+In the first case \(M_Q\) factors through the \(h_Q\) evaluations of the
+second forms. Equality of ranks makes this evaluation surjective and the
+map from those values to the output injective. Thus the hit outputs form
+a basis of the image and \(v\) reads the coordinate of \(Z\) in that basis.
+In the second case suppose \(v(B_0)=1\) for some \(B_0\in\ker M_Q\).
+Then the image of \(M_Q-Zv\) contains \(Z\), hence also the whole image
+of \(M_Q\). Its rank is at least \(r_Q+1\), contradicting \eqref{onetest}.
+\end{proof}
+
+\section{How many labels fit in a subspace?}\label{ranks}
+
+\subsection{Restrictions and outside counts}
+Identify \(\Mat\) with its dual via the entrywise pairing.
+For \(S\leq\Mat\) let \(R(S)\) be the minimum number of products in a
+binary bilinear formula computing \(AB\) for
+\(A\in S^\perp\) and \emph{all} \(B\in\Mat\). All nine ordinary output
+entries are required. Thus \(S\) is the space of \emph{conditions} on \(A\).
+Enlarging \(S\) can only make the problem easier.
+
+For a list \(u\) write
+\[
+ N_u(S)=\#\{t:u_t\notin S\},\qquad
+ \nu_u(S)=\#\{t:u_t\in S\}.
+\]
+Both count positions, including repetitions. For a formula of length \(n\),
+\begin{equation}\label{outside}
+                 N_u(S)\geq R(S),\qquad \nu_u(S)\leq n-R(S).
+\end{equation}
+Indeed, every term with \(u_t\in S\) vanishes on the permitted inputs.
+This is the capacity inequality used by D'Ambrosio
+\cite[\S4, Eq.~(8)]{da} and Wang \cite[Lemma~2.1]{wang21}.
+For \(S=J^\perp\), the example in \sect{openingexample} gives \(R(S)=9\).
+The nine products of \(\lambda\) with the entries of \(B\) attain the bound.
+
+\begin{lemma}\label{converse}
+The minimum of \(N_u(S)\) over full formulas of all lengths equals \(R(S)\).
+\end{lemma}
+\begin{proof}
+Extend the first forms of a restricted formula linearly to \(\Mat\).
+The difference between the desired and obtained outputs is bilinear.
+For each of the nine entries of \(B\) and each output cell its coefficient
+is a linear form in \(A\) vanishing on \(S^\perp\). It lies in
+\((S^\perp)^\perp=S\). Append this form times the chosen entry of \(B\)
+with output in that cell. These at most 81 corrections produce a full
+identity without adding any slot outside \(S\).
+\end{proof}
+
+We shall use the lemma to combine restricted bounds. Later improvements
+proved just for active formulas of a specified length will be kept separate.
+
+\subsection{Changes of frame and the numerical input}\label{input}
+For \(P,Q\in\GL\) consider
+\begin{equation}\label{frame}
+            Y\longmapsto PYQ^{\T}
+            \quad\hbox{or}\quad
+            Y\longmapsto PY^{\T}Q^{\T}.
+\end{equation}
+The first action on \(u\) extends to a symmetry of \eqref{trace} by
+sending \(v_t\) to \(Q^{-\T}v_t\) and \(w_t\) to \(w_tP^{-1}\).
+Indeed, the changes on the arguments of the trace are
+\(P^\T A Q,\ Q^{-1}B,\ XP^{-\T}\). For the second action first use
+\((u^\T,w^\T,v^\T)\). These actions preserve activity. By
+Lemma~\ref{converse} the value \(R(S)\) is constant on each orbit.
+There are \(168=(8-1)(8-2)(8-4)\) choices of either invertible matrix,
+giving \(56\,448\) maps with the two choices in \eqref{frame}.
+
+We use the order of the 496 orbits in the Lean release of Rudich and
+Rousseau \cite{rrcode}. An index \(i\) starts at zero and denotes an
+orbit of condition spaces. Let \(S_i\) be its displayed representative,
+\(r_i\) the displayed lower bound. For reproducibility encode a matrix by
+the integer
+\begin{equation}\label{mask}
+       [Y]=\sum_{i,j=0}^2 2^{3i+j}Y_{ij} .
+\end{equation}
+Thus \(J\) has mask 84. Addition of matrices is bitwise XOR, denoted
+\(\oplus\). We use masks as matrix names, and brackets
+\(\langle x_1,\ldots,x_s\rangle\) for the span of a list of masks.
+
+\newpage
+\begin{proposition}[Numerical bounds]\label{column}
+For each of the 496 representatives, \(R(S_i)\geq r_i\).
+It suffices to cite the 167 restricted binary inequalities in
+Table~\ref{cited} of \app{authority}.
+\end{proposition}
+\begin{proof}
+For any family \(T_1,\ldots,T_b\) of superspaces of \(S\) whose union
+is \(\Mat\), a position outside \(S\) lies outside at most \(b-1\) of
+them. A position in \(S\) is counted nowhere. Consequently
+\begin{equation}\label{cover}
+                \sum_{j=1}^b R(T_j)
+       \ \leq\ \sum_{j=1}^b N_u(T_j)\ \leq\ (b-1)N_u(S).
+\end{equation}
+Apply Lemma~\ref{converse}. One can also use \(R(S)\geq R(T)\) for a
+single \(T\supseteq S\), without a covering requirement.
+
+Work in increasing index order. The zero lower bound at \(i=0\) is
+immediate. Besides the 167 citations, 233 bounds follow by containment and
+93 by \eqref{cover}. Appendix~\ref{authority} gives the checks, including
+an example at index 303. At index 321, \app{quotient} proves the bound
+18 using only earlier indices. This accounts for every nonzero space.
+
+Finally \(S_{495}=\{0\}\). If at most 21 first labels were nonzero, one
+of matrix rank two or three would leave at most twenty outside its
+one-dimensional span. But \(r_{493}=r_{494}=21\) for those two types
+of point. All nonzero first labels would then have rank one, in
+contradiction with \eqref{ranktotal}. Thus \(N_u(\{0\})\geq22\) at
+every length, proving the last entry.
+\end{proof}
+
+In particular no active formula has fewer than 22 products.
+The distinction between the two groups of changes of frame will matter
+below. We can apply all \(56\,448\) maps to test an inequality on a
+proposed list. To carry an ordinary program to another program with the
+same inputs for free, we use only maps permuting the nine units.
+
+\subsection{Eight improvements for active formulas}\label{activecaps}
+A \emph{row space} consists of all matrices supported on one specified
+row. Its images under \eqref{frame}, called \emph{axes}, are the spaces
+\(\{xy^\T:y\in\F^3\}\) with \(x\ne0\) fixed and their transposes.
+
+Tomar \cite[Lemma~9.1]{tomar} bounds the number of labels supported
+on a fixed pair of rows by eleven at length at most 22. We adapt his projection
+argument to length 23, where we need a bound of twelve. With nine
+slots outside, fourteen remain, so we use the sharper \(r_{410}=15\).
+
+\begin{lemma}\label{eleven}
+In an active 23-term formula at least eleven first labels have nonzero
+last row. The same assertion holds on any leg in any frame.
+\end{lemma}
+\begin{proof}
+Let \(I\) index the slots seeing that row and put \(s=|I|\).
+Restrict \(A\) to its last row. The \(V_t\) for \(t\in I\) span all
+nine dimensions, since \(AB=0\) for every choice of the row forces
+\(B=0\). Hence \(s\geq9\).
+
+Write \(x_t\) for the last row of \(U_t\) and \(y_t\) for the upper
+two rows of \(D_t\), viewed as a six-vector. The upper two rows of the
+answer vanish on this restriction. Each row of the matrix with columns
+\(x_t\otimes y_t\), \(t\in I\), is therefore a relation among the
+\(s\) forms \(V_t\). Its rank is at most \(s-9\).
+
+If \(s=9\), all \(y_t\) on \(I\) are zero, since every \(x_t\) there is
+nonzero. This leaves at most fourteen labels outside a single row space
+in the output leg, contrary to \(r_{410}=15\). If \(s=10\), the nonzero
+columns \(x_t\otimes y_t\) are all proportional. Hence their \(y_t\)
+span at most one dimension. The ten output labels lie in a row space
+enlarged by at most one direction. Modulo that row the additional
+direction is a \(2\times3\) matrix of rank one or two. Row and column
+operations reduce these possibilities to classes 248 and 249, both with
+lower bound fourteen. With no extra direction use class 410 again.
+Only thirteen slots remain outside. This excludes \(s=10\) as well.
+The symmetries of \eqref{trace} and \eqref{frame} give the other cases.
+\end{proof}
+
+\newpage
+\begin{lemma}\label{extra}
+Suppose \(S\) contains the entire first row space and \(R(S)\geq r\geq13\).
+An active 23-term formula has at least \(r+1\) first labels outside \(S\).
+\end{lemma}
+\begin{proof}
+If there are exactly \(r\), restricting to \(A\in S^\perp\) gives a
+minimum formula. Its \(r\) pairs of input forms are linearly independent
+as tensors on the restricted inputs. Otherwise one slot could be removed
+by absorbing its output into the others.
+
+The first row of \(AB\) vanishes, so by independence it vanishes
+in each of these \(r\) output labels. At most \(23-r\leq10\) slots
+could then see this row, contradicting Lemma~\ref{eleven}.
+\end{proof}
+
+At length 23 put \(c(0)=0\). For \(S\ne0\) in class \(i\), take
+\(c(S)=23-r_i\) except in the eight starred cases of Table~\ref{caps}.
+Class 18 uses Lemma~\ref{eleven}. The other seven representatives
+contain the first row space \(\langle1,2,4\rangle\), so Lemma~\ref{extra} applies.
+
+\begin{table}[ht]
+\caption{Bases and capacities at length 23. A star means \(c(S_i)<23-r_i\).}\label{caps}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrr@{\qquad}rlrr@{}}
+\toprule
+\(i\)&Basis masks&\(r_i\)&\(c\)&\(i\)&Basis masks&\(r_i\)&\(c\)\\
+\midrule
+18 & \(1,2,4,8,16,32\) & 9 & \(12^*\) & 87 & \(1,2,4,8,64\) & 11 & 12\\
+28 & \(1,2,4,80,160,280\) & 13 & \(9^*\) & 410 & \(1,2,4\) & 15 & \(7^*\)\\
+88 & \(1,2,4,8,80\) & 14 & \(8^*\) & 411 & \(1,2,8\) & 17 & 6\\
+91 & \(1,2,4,80,152\) & 14 & \(8^*\) & 478 & \(1,2\) & 18 & 5\\
+92 & \(1,2,4,80,160\) & 14 & \(8^*\) & 492 & \(1\) & 20 & 3\\
+248 & \(1,2,4,8\) & 14 & \(8^*\) & 493 & \(10\) & 21 & 2\\
+249 & \(1,2,4,80\) & 14 & \(8^*\) & 494 & \(84\) & 21 & 2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At length 22 use \(c(S)-1\) for \(S\ne0\). Indeed, given a slot
+in \(S\), split its second label as \(v=b+(v+b)\) with \(b\ne0,v\),
+keeping both other labels. The new active formula has length 23 and
+one more slot in \(S\). An empty intersection already meets the bound.
+The zero space keeps capacity zero.
+
+\section{Four cases for the first list}\label{split}
+
+A list has \(n\) slots. How many different values must the program supply?
+\[
+\begin{array}{@{}ll@{\qquad}ll@{}}
+D & \text{marks (labels used at least twice)} & d=|D| & \text{number of marks}\\
+M & \text{taps (units requested as labels)} & m=|M| & \text{number of taps}\\
+e & \text{extra copies, }n-|\{u_t\}| & H & \text{number of helpers}
+\end{array}
+\]
+A triple adds one to \(d\) and two to \(e\). All nine units are available.
+
+\subsection{Repeated labels}
+A point is a one-dimensional space. Call \(xy^\T\) of rank one
+\emph{pure}. The points of
+classes 492--494 have capacities \(3,2,2\) in order of increasing rank.
+A two-dimensional space has capacity five in class 478, four in
+479--483 and three otherwise. Two distinct labels span a class-478 space
+precisely when both are pure with a common left or right direction. This holds for
+\(\langle1,2\rangle\), and conversely one can take the common vector
+and the two independent vectors on the other side to coordinate vectors.
+
+\begin{lemma}\label{marks}
+At length 22 the only possible repetitions are doubles of at most three
+distinct pure labels. At length 23 no multiplicity exceeds three. If there
+is a triple, it is unique and at most two other labels are doubled.
+\end{lemma}
+\begin{proof}
+At length 22 the point capacities drop to \(2,1,1\).
+Two doubles require four slots in their span, hence class 478.
+All doubles then lie on a common axis. Indeed, if two labels share a left
+direction and have distinct right directions, any third label failing to
+share that left direction would have to share both right directions.
+The axis capacity is six, giving at most three doubles.
+
+At length 23 a triple must be pure, and two triples would put six slots
+in a two-dimensional space. Every double accompanying a triple must
+share a direction with it by the same class-478 test. If two doubles
+share opposite directions with it, a change of frame puts their span
+with the triple in class 411, represented by \(\langle1,2,8\rangle\).
+Its capacity is six and the three labels require seven slots. The marks
+therefore lie on one axis, whose capacity is seven.
+\end{proof}
+
+\subsection{Counting wires}
+A \emph{helper} is a computed value which is never requested as a label.
+Redirect duplicates to the first copy and simplify zeros, since adding
+zero only copies a wire. Each gate now gives a fresh nonzero nonunit
+value. Arbitrary cancellations are still allowed.
+
+A list of length \(n\) requires \(n-e-m\) distinct nonunit targets.
+With a budget of \(g\) gates the number \(H\) of helpers satisfies
+\begin{equation}\label{payment}
+                       H\leq g-n+e+m .
+\end{equation}
+For \(n=23\) and \(g=12\) this forces \(e\geq2\), since \(m\leq9\).
+
+At length 22 with distinct labels and at most thirteen gates, all nine
+inputs and exactly thirteen gates supply different targets. Replace the
+unique slot using the last sum \(x+y\) by two slots with first labels
+\(x,y\), keeping the original companions in each. This preserves the
+identity and activity. The first twelve gates supply the resulting list
+of length 23, reducing this case to the length-23 exclusion.
+
+\begin{table}[ht]
+\caption{The four cases. A dash drops a test. Helper allowances need not be spent.}\label{cases}
+\centering
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+First list & \(n\)&\(g\)& \(d\) & \(e\) & \(m\) at least & \(H\) at most\\
+\midrule
+Doubles only &23&12&2--5&\(d\)&\(11-d\)&\(d+m-11\)\\
+One triple &23&12&1--3&\(d+1\)&\(10-d\)&\(d+m-10\)\\
+Short, repeated &22&13&1--3&\(d\)&\(9-d\)&\(d+m-9\)\\
+Six or more doubles &23&---&\(\geq6\)&\(d\)&---&---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Lemma~\ref{marks} and \eqref{payment} give Table~\ref{cases}.
+In the last row we drop the gate limit. In the first and last rows
+reduce \(c\) for a pure point to two since the chosen leg has no triple.
+Neither companion is restricted. Below, \(c\) always includes the
+adjustments for the chosen row of Table~\ref{cases}.
+
+\clearpage
+\section{Enumerating lists that a short program can supply}\label{low}
+
+The first three rows of Table~\ref{cases} have a common difficulty.
+At the outset we know neither the program nor all its targets. If a
+newly available sum cannot occupy a product slot, it may still be needed
+to construct a later sum. We begin with an example in which this happens.
+
+\subsection{A list that needs two successive helpers}\label{chain}
+Take all nine units once, double the four labels
+\(1,56,63,511\) (counting the unit 1 already present), and include the
+seven further labels
+\[
+                       24,\ 72,\ 73,\ 288,\ 292,\ 294,\ 320 .
+\]
+There are \(9+1+6+7=23\) slots. The ten distinct nonunit targets leave
+room for at most two helpers. The following twelve gates suffice.
+
+\begin{table}[ht]
+\caption{Making the example list. Read down the first column, then the
+second and third. The two bold values are helpers.}\label{tape}
+\centering
+\begin{tabular}{@{}l@{\qquad\qquad}l@{\qquad\qquad}l@{}}
+\toprule
+\(320=64\oplus256\)&\(72=8\oplus64\)&\textbf{89}\(=16\oplus73\)\\
+\(288=32\oplus256\)&\(73=1\oplus72\)&\textbf{383}\(=89\oplus294\)\\
+\(292=4\oplus288\)&\(24=8\oplus16\)&\(511=128\oplus383\)\\
+\(294=2\oplus292\)&\(56=24\oplus32\)&\(63=320\oplus383\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here both helpers come after every singleton target. The first feeds
+the second. Could we always avoid such a dependency by changing the
+program? For this list we can answer by a small calculation.
+
+\begin{proposition}\label{helpers}
+Every realization of this list in at most twelve gates needs two helpers.
+The second is 383 and uses the first, which is one of \(89,310,367\).
+\end{proposition}
+\begin{proof}
+Give away the nine units, zero and all targets except 63 and 511.
+Call this set of eighteen values \(K\). For any set \(B\), let
+\[
+             P(B)=\{a\oplus b:a,b\in B\}\setminus B .
+\]
+There are 96 values in \(P(K)\), neither missing target among them.
+For each \(p\in P(K)\), neither target belongs to \(P(K\cup\{p\})\)
+either. Hence the first two steps outside \(K\) must be helpers.
+After these, only the two missing targets can remain.
+
+Here is the entire test for the ordered pair of helpers. For each
+\(p\in P(K)\) and \(q\in P(K\cup\{p\})\), set \(B=K\cup\{p,q\}\).
+Try \((x,y)=(63,511)\) and \((511,63)\). Retain \((p,q)\) if
+\[
+                        x\in P(B),\qquad y\in P(B\cup\{x\}).
+\]
+Taking pair sums gives exactly
+\((89,383),(310,383),(367,383)\).
+Since \(383\notin P(K)\), the first helper must be a parent of the second.
+For the other two realizations in Table~\ref{tape}, use
+\(310=16\oplus294\), \(383=310\oplus73\), or
+\(367=73\oplus294\), \(383=367\oplus16\).
+\end{proof}
+
+This is an actual list retained by the enumeration. It cannot be part of
+a multiplication formula. Only 294 has rank two and all the other
+occurrences have rank one. The sum in \eqref{ranktotal} is \(24<27\).
+The example separates two tasks. We must first find the list in spite of
+its helpers, then exclude it independently of how it was found.
+
+\subsection{Fixing the coordinates and the repetitions}\label{grid}
+The group of row and column permutations and transposition has order 72.
+It permutes the available inputs and commutes with XOR on labels.
+Among the maps \eqref{frame} these are exactly the maps permuting the
+units. Indeed the images of the units are outer products of columns of
+\(P,Q\), forcing every such column to be a unit. In contrast, an invertible
+operation adding one row to another can send a unit to a sum which would
+have to be computed.
+
+Encode \(M\) by the sum of its unit masks. The three circuit cases have
+\(m\geq6\). Applying the 72 permutations to the following eight masks
+partitions all \(130=\sum_{j=6}^9\binom9j\) possibilities.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{mask} &427&497&500&504&501&508&510&511\\
+\text{orbit size}&6&36&36&6&18&18&9&1
+\end{array}
+\]
+For a chosen representative let \(q\) be the tripled label or zero if
+absent. Within each case, a start is specified by \(M,q,D\). Among the permutations
+fixing \(M\) take the least pair consisting of \(q\) and the increasing
+tuple of elements of \(D\), in lexicographic order. At fixed \(d\),
+this is equivalent to minimizing the string of absence bits of \(D\)
+read from label 0 to label 511 after comparing \(q\). The first differing
+label belongs to the smaller tuple.
+
+Move the entire program by that permutation. We can schedule the result
+afresh. A permutation can change which reachable sum has the least mask,
+so transporting a previously prescribed order without rescheduling
+would require an additional argument.
+
+\subsection{Testing all subspaces at once}\label{residual}
+Pay for the occurrences already specified. Each tapped unit is counted
+once. Each \(x\in D\) contributes a further
+\[
+             a_x=2+1_{x=q}-1_{x\in M}
+\]
+positions. These charges are disjoint. For example, a tripled coordinate
+needs two more charges after the tap and a tripled noncoordinate needs
+three. The only remaining choices are distinct nonunit singleton labels.
+
+For \(X\leq\Mat\) put
+\begin{align}
+ f(X)&=\min_{T\supseteq X}\bigl(c(T)-|M\cap T|\bigr),\label{f}\\
+ b(X)&=\min_{T\supseteq X}
+ \left(c(T)-|M\cap T|-\sum_{x\in D\cap T}a_x\right).\label{b}
+\end{align}
+We may use all frames for these inequalities while the inputs of the
+program stay fixed.
+
+\begin{lemma}[Remaining capacity]\label{reslemma}
+If \(k\) of the further singletons span \(X\), then \(k\leq b(X)\).
+For a proposed complete list, these tests for all subsets of the further
+singletons, including the empty subset, are equivalent to all its
+subspace capacities. Moreover
+\begin{equation}\label{resid}
+ b(X)=\min_{I\subseteq D}
+             \left(f(X+\spn I)-\sum_{x\in I} a_x\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every \(T\supseteq X\) contains those \(k\) positions in addition to
+its fixed charges. Conversely, if a space \(T\) violates its capacity,
+take all the further singletons it contains. Their span is contained in
+\(T\) and their count exceeds \eqref{b}.
+
+For a fixed \(I\), every space contributing to \(f(X+\spn I)\) contains
+the marks in \(I\) and possibly more. Subtracting just their charges gives
+a value at least \(b(X)\). Taking \(I=D\cap T\) for a minimizing \(T\)
+in \eqref{b} gives the reverse inequality.
+\end{proof}
+
+Thus a starting case must pass
+\(\sum_{x\in I}a_x\leq f(\spn I)\) for every \(I\subseteq D\).
+To enumerate starts, try all nonzero masks except untapped units.
+If a triple is required, choose it first, then try the remaining marks
+in increasing order, on either side of the triple's value. Otherwise try
+all marks in increasing order. At an extension, all subsets containing
+the new label are tested. A failing subset stays present in every
+extension. Retain every size allowed by Table~\ref{cases} and apply the
+stabilizer reduction to the complete choice. This procedure does not
+presuppose purity of the marks.
+
+\lead{Ties and slack}
+The bound \(b(X)\) is nondecreasing under inclusion of \(X\).
+For a tight subset, \(k=b(X)\), a new singleton \(y\) would violate
+the test exactly when
+\[
+             b(X+\langle y\rangle)=k .
+\]
+Equivalently, \(y\) belongs to the union of \emph{all} minimizing
+superspaces in \eqref{b}. In \eqref{resid} take every tying \(I\) and,
+for each, all superspaces attaining the corresponding \(f\). Each of
+these spaces also minimizes \eqref{b}, since subtracting any uncounted
+marks could only decrease the value. Conversely every minimizer of
+\eqref{b} is obtained by taking its full set of marks. This proves the
+union rule, including ties.
+
+When adding \(y\), extend each retained subset by \(y\) and also keep
+the old subset. If its span does not grow, the larger charge dominates
+the smaller one for every future extension. A subset with slack
+\(b(X)-k\) at least the number of choices left can be forgotten.
+Each further choice decreases slack by at most one, so no descendant
+can violate the test. In particular an extra choice can first cause
+failure only by extending an already tight subset. This explains why
+even the last choice is checked without building a new subset table
+after it. None of these restrictions applies to a helper.
+
+\subsection{Why every successful program is represented}\label{path}
+For fixed targets, Sidebottom \cite[\S4]{side} computes every available target before
+trying helpers and requires the last helper to enable a missing target. We apply
+this closure only to marks and choose eligible singletons within the capacity bounds.
+
+Fix the taps \(M\) and marks \(D\) with their multiplicities. Each
+nonunit mark is mandatory. We need \(s_0=n-m-\sum_{x\in D}a_x\)
+further singletons. The state of a call is
+\[
+\begin{array}{@{}ll@{\qquad}ll@{}}
+ K & \text{known values} & U & \text{missing marks}\\
+ Y & \text{chosen singletons} & E & \text{eligible singletons}\\
+ F & \text{values barred as helpers} & s,h & \text{singletons needed, helpers left}.
+\end{array}
+\]
+Only nonunit singletons enter \(Y,E\). Start with the nine units in
+\(K\), \(Y=F=\varnothing\), and all nonzero masks outside \(K\cup D\)
+passing the one-singleton test in \(E\). At every call,
+\[
+ U=D\setminus K,\qquad |Y|+s=s_0,\qquad
+             (|K|-9)+|U|+s+h=g .
+\]
+The last equality accounts for gates already used, targets still owed
+and the unused helper allowance. Every subset of \(Y\) passes
+Lemma~\ref{reslemma}. An \emph{offer} is a nonzero sum of two known
+values that is itself unknown. It remains available until inserted.
+
+\begin{enumerate}
+\small
+\setlength{\itemsep}{2pt}
+\item Insert offered members of \(U\) into \(K\), greatest first, until
+none is offered. If \(s=0\) and \(U\) is empty, emit the sorted list
+with its prescribed multiplicities and return.
+\item Return if \(|E|<s\). Clear \(E\) if \(s=0\).
+\emph{Only if \(h=0\)}, require both an offer in \(E\) and a pair
+of possible parents in \(K\cup U\cup E\) for each member of \(U\).
+\item Try the offers in \(E\) in increasing order. Delete the current
+\(x\) from the parent's \(E\). In the child insert \(x\) into \(K\)
+and \(Y\), decrease \(s\) by one and apply the tight-subset tests of
+\sect{residual} to the remaining candidates. Upon return, stop if
+\(|E|<s\).
+\item If \(h>0\), try all offers outside \(F\) in decreasing order.
+Add the current \(x\) to the parent's \(F\). In the child insert
+\(x\) into \(K\) and decrease \(h\) by one. If this spends the last
+allowance, proceed only if a member of \(U\) or \(E\) is now offered.
+\end{enumerate}
+
+Each child takes a copy after the parent changes \(E\) or \(F\).
+On return restore the parent's \(K,U,Y,s,h\) and subset table.
+Discard exclusions made by the child. The parent's deletions from
+\(E\) persist for all later children, including helper trials. Its additions
+to \(F\) persist for later helper trials. A skipped singleton remains
+available as a helper. Even at \(s=0\) a missing mark may need one.
+
+\begin{lemma}[Following a fixed completion]\label{follow}
+For every admissible start the recursion emits the multiset of every
+list satisfying its capacity tests and realizable within the gate budget.
+\end{lemma}
+\begin{proof}
+Fix such a list and one simplified program realizing it. Let \(W\) be the
+set of its gate values. Follow a path on which every insertion belongs to
+\(W\), every chosen singleton is a true singleton of the list and every
+helper is a true nontarget of that program. Keep all still needed
+singletons eligible and every still unused member of the program's
+helper set permitted as a helper.
+
+At a nonterminal state take the earliest gate of the original program
+whose value is missing. Its parents are available. This remains true
+after any number of insertions made out of the original order. Producing
+a value from a different pair of parents makes no difference to its
+subsequent uses. In particular the mandatory insertions in step 1 are
+safe. They add only values in \(W\), and a fixed point of this closure
+contains every mandatory value that could have been inserted by an
+alternative closure order.
+
+If a true singleton is offered, take the least such offer. Earlier
+offers in step 3 are not true singletons. They may be true helpers,
+and they remain available as such. The capacity tests cannot delete
+a true singleton, by Lemma~\ref{reslemma}. If no true singleton is
+offered after closure, the earliest missing gate supplies an offer
+which is a true helper. Take the greatest such offer. No helper
+passed over in this step belongs to the unused helpers of \(W\).
+
+It remains to justify the stopping rules. A genuine completion has
+enough eligible singleton values. With no helper allowance left,
+all of its future gates must produce targets. After mandatory closure
+the first missing value must then be an eligible singleton. Both
+parents of every missing mandatory value belong to the larger set
+allowed in step 2, which even includes helpers already computed.
+Immediately after the last possible helper the same earliest-missing
+argument requires some target to be offered, possibly a mandatory
+one. No such requirement is imposed on an earlier helper.
+
+Thus at least one child preserves the stated properties whenever a
+request is outstanding. The number of missing values of \(W\) strictly
+decreases. The recursion can finish before using all of \(W\) if the
+remaining gates are unnecessary. It emits exactly the prescribed
+multiset along this path.
+\end{proof}
+
+\subsection{The finite calculation}\label{implementation}
+Here are details for reproducing the tests on the lattice of subspaces.
+Use reduced binary bases with the lowest set bit of a row as pivot.
+For fixed pivots, the free entries of a row are precisely its nonpivot
+positions above that bit in numeric significance. Enumerating those
+bits indexes every subspace exactly once. For increasing dimensions
+0 through 9 the counts are
+\[
+  1,\ 511,\ 43\,435,\ 788\,035,\ 3\,309\,747,\ 3\,309\,747,\
+            788\,035,\ 43\,435,\ 511,\ 1.
+\]
+Transport the 496 bases by \eqref{frame}, reduce, and require the resulting
+orbits to be disjoint and cover all \(8\,283\,458\) subspaces. This assigns
+each space its capacity. For a space of dimension \(k\), reduction of
+a new word leaves \(9-k\) free bits. Each nonzero residue gives a
+different one-dimensional extension since the scalar field is binary.
+The total number of such incidences is \(213\,188\,689\).
+
+Compute \eqref{f} in descending dimension. At \(X\) take the minimum of
+\(c(X)-|M\cap X|\) and the already computed values at its immediate
+superspaces. For the union of minimizers, take the unions from all
+children with the same value. If none tie, use \(X\) itself. If a child
+ties and \(X\) is also a minimizer, the child union already contains \(X\).
+This proves the recurrence by induction. For each choice of marks use
+\eqref{resid}, with at most \(2^5\) subsets. The calculation uses exact
+subspace indices. A stored result for a previous choice of marks cannot
+be used for a new one.
+
+\begin{table}[ht]
+\caption{Generation with a gate budget. The first column of counts uses
+the eight tap representatives before reducing the marks. Empty means
+that the start produced no list. The last column counts distinct sorted
+lists, retaining every repeated slot.}\label{lowcounts}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case&Before stabilizers&Starts&Empty&Lists\\
+\midrule
+Doubles only, two to five&\(1\,759\,748\)&\(400\,035\)&\(398\,984\)&\(47\,569\)\\
+One triple&\(1\,341\)&309&301&730\\
+Short, repeated&\(1\,282\)&414&411&92\\
+\midrule
+Total&\(1\,762\,371\)&\(400\,758\)&\(399\,696\)&\(48\,391\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Circuit cases, computer-assisted]\label{lowcover}
+Every list needed in the first three rows of Table~\ref{cases} occurs,
+up to the stated coordinate permutations and slot order, among the
+\(48\,391\) lists of Table~\ref{lowcounts}.
+\end{proposition}
+\begin{proof}
+The grid and marked-set reductions of \sect{grid} preserve a program,
+and the hereditary tests generate its start. Lemma~\ref{follow} supplies
+a path to its list. Exhausting these recursions gives
+Table~\ref{lowcounts}. For each start separately the computed set of
+lists agrees with the corresponding entries of the obstruction tables
+in \sect{finish}. The comparison uses the tap mask, the tripled value
+if any, and the entire tuple of marks. It includes an empty set for
+every start where nothing was emitted.
+\end{proof}
+
+Table~\ref{interface} gives the precise target sets for this comparison.
+The comparison establishes the link to the certificates. Completeness
+also depends on running the recursion at \emph{every} start. A test of all
+the printed or stored obstructions in isolation would miss an omitted branch.
+
+\section{Six or more doubled labels}\label{high}
+
+Here we drop the gate budget, so all frames \eqref{frame} are available.
+Each mark is doubled. Every subset \(I\subseteq D\) satisfies
+\begin{equation}\label{doubles}
+                     2|I|\ \leq\ c(\spn I).
+\end{equation}
+
+\subsection{Generating the doubled sets}
+Start with the empty set. At each representative try every new nonzero
+mask. Check \eqref{doubles} for every subset containing it and keep the
+lexicographically least sorted tuple in each orbit. Indeed, deleting one
+point of any passing set leaves a passing parent. The frame taking that
+parent to its representative takes the deleted point to an extension
+tried there. Induction proves coverage at the next size.
+The successive numbers of representatives are
+\begin{equation}\label{orbits}
+\begin{array}{c|rrrrrrrrrr}
+ |D|&1&2&3&4&5&6&7&8&9&10\\
+ \text{orbits}&3&12&37&96&156&200&238&210&88&0 .
+\end{array}
+\end{equation}
+At size ten all \(88(511-9)=44\,176\) extensions fail.
+Deletion therefore excludes every larger set. The last four nonempty
+sizes give 736 starting sets.
+
+\subsection{The missing corner product}\label{cross}
+We can exclude one doubled set before choosing any singletons.
+
+\begin{lemma}[Two arms]\label{arms}
+Suppose the direct output labels include six of each form
+\[
+ \begin{pmatrix} *&x&y\\0&0&0\\0&0&0\end{pmatrix},
+ \qquad
+ \begin{pmatrix} *&0&0\\x&0&0\\y&0&0\end{pmatrix},
+ \qquad (x,y)\ne(0,0).
+\]
+Entries may vary by slot, including \(*\). Such a list has no completion of length 23.
+\end{lemma}
+\begin{proof}
+Project the output to rows \(1,2\) and columns \(1,2\).
+The cross spanned by the two arms is
+\(\langle1,2,4,8,64\rangle\), of class 87 with \(r_{87}=11\).
+Thus the remaining eleven slots form a minimum formula for this
+\(2\times3\) by \(3\times2\) product. To see the applicability of the
+bound, move the output leg into first position by \eqref{reflect}.
+Testing against all matrices supported on the complementary square is
+exactly the restriction perpendicular to the cross.
+
+In a minimum formula, any two of the three factors, paired slot by
+slot, give linearly independent tensors. A dependence would allow one
+slot to be absorbed into the others. The projected answer ignores row 0
+of \(A\). Varying one ignored entry at a time and using independence
+of the second forms paired with the projected outputs shows that
+each of the eleven first forms ignores this row. Likewise each of the
+eleven second forms ignores column 0 of \(B\).
+
+Restrict \(A\) to row 0 and read just the two outputs \((0,1),(0,2)\).
+Only the six row-arm slots can contribute. The six entries of \(B\)
+in columns 1 and 2 give independent linear maps from the row of \(A\)
+to this pair of outputs. Thus the six restricted first forms paired
+with these two output components must be independent. Varying column 0
+of \(B\) shows that each of the six second forms ignores it. Interchange
+rows and columns and use outputs \((1,0),(2,0)\) to see that the six
+column-arm first forms ignore row 0 of \(A\).
+
+Now take \(A=B=E_{00}\). Every product vanishes, although the corner
+of \(AB\) is one. The argument allowed corner coefficients on both arms.
+\end{proof}
+
+For the excluded doubled set take
+\[
+              511,\ 504,\ 455,\ 384,\ 320,\ 256 .
+\]
+The map \(Y\mapsto PYQ^\T\) with masks \(P=84\), \(Q=428\) sends these
+in order to \(73,9,65,3,5,7\). The first three are column-arm labels,
+the last three row-arm labels. Doubled, they exhaust the cross capacity
+\(23-11=12\). Reflection \eqref{reflect} makes them direct outputs,
+so Lemma~\ref{arms} applies. This entire orbit is omitted.
+
+\subsection{Placing the singletons}\label{highsingle}
+For each of the other 735 sets we must choose \(s=23-2|D|\) distinct
+nonzero labels outside \(D\). First check each possible singleton, pair
+and triple of singletons together with every subset of \(D\) against
+the capacity of their joint span. That is, for a proposed set \(Y\)
+of at most three singletons and every \(I\subseteq D\), require
+\[
+                     |Y|+2|I|\leq c(\spn(Y\cup I)).
+\]
+Store the pairs and triples that fail so that selecting one or two
+points can remove any candidates incompatible with them.
+
+A small collection of spaces also gives useful requirements on the
+number of remaining choices outside each space. Use all the following
+images of the indicated representatives.
+\[
+\begin{array}{c|rrrrrr}
+ \text{class}&1&2&3&18&87&410\\
+ \text{number of spaces}&49&294&168&14&49&14\\
+ \text{capacity}&20&17&14&12&12&7
+\end{array}
+\]
+The first three columns are all 511 hyperplanes. For each of the 588
+spaces \(T\) the required number of singletons outside \(T\) is at least
+\[
+                      s-c(T)+2|D\cap T| .
+\]
+Subtract the contributions of already chosen singletons. Discard a
+branch if the outstanding demand exceeds either the number of remaining
+choices or the number of available candidates outside \(T\). If it
+equals the first number, every remaining choice must lie outside \(T\).
+If it equals the second, all those available outside points are forced.
+Apply these rules repeatedly with the pair and triple tests. If all
+remaining candidates are needed, take them all. Otherwise, when choices
+remain, pick two available labels and branch on all four membership
+patterns, discarding inconsistent choices. There are at least two
+candidates in this last situation. Each branch reduces the number
+available.
+
+These tests generate \(7\,497\,752\) lists at 65 of the 735 starting
+sets. The other 670 give none. We still have to impose \emph{all}
+capacities. For each fixed \(D\) put
+\[
+             b_D(X)=\min_{T\supseteq X}\bigl(c(T)-2|D\cap T|\bigr).
+\]
+Compute the minimum down the lattice as in \sect{implementation}.
+Test every subset \(Y\) of the selected singletons until one fails
+\(|Y|\leq b_D(\spn Y)\), or all pass. As in Lemma~\ref{reslemma},
+a violating space would be detected by taking its own singletons.
+The test rejects \(7\,269\,170\) lists and leaves \(228\,582\).
+
+\newpage
+\begin{proposition}[Many doubles, computer-assisted]\label{highcover}
+Apart from the orbit excluded in \sect{cross}, every list needed in
+the last row of Table~\ref{cases} is a change of frame and permutation
+of one of \(30\,595\) specified lists.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{orbits} covers the marked sets. Every singleton test above
+is necessary, and the four membership choices exhaust the remaining
+possibilities. To compare the results, take each of the \(30\,595\)
+lists and use \emph{all} maps in \eqref{frame} taking its doubled set
+to the least representative. Keep the distinct images of the singleton
+set. For each representative separately, these image sets are disjoint
+between different lists and their union equals the computed set of
+survivors. This is the final finite comparison.
+\end{proof}
+
+We need only inclusion. We removed one doubled set in advance, yet
+seventeen of the \(30\,595\) lists also fail the two-arm test in some
+frame. They receive a second obstruction below.
+
+\section{Excluding every completion}\label{finish}
+
+\subsection{The block certificates}
+There are \(48\,391+30\,595=78\,986\) lists to check.
+For \(78\,985\) of them we give nine blocks \(F_{ij}\) for which
+\(\rank\mathcal F=9\) and the right side of \eqref{blockineq} is
+less than 27. Table~\ref{rankhist} records the strict inequalities.
+An operator may serve several lists. There are \(5\,093\) different
+choices of the nine blocks.
+
+\begin{table}[ht]
+\caption{Block test with left side 27. Short lists contribute exactly 22 summands.}\label{rankhist}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Rank sum&23&24&25&26&Total\\
+\midrule
+Lists&\(1\,912\)&\(10\,511\)&\(28\,148\)&\(38\,414\)&\(78\,985\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each certificate consists of the labels, the nine blocks in row order
+and the nine rows of an inverse for \(\mathcal F\). Verify the inverse,
+XOR the blocks selected by each label and find the rank of the resulting
+\(3\times3\) matrix. For example, the blocks of \sect{chain} in mask
+notation are \(1,8,64,2,16,128,4,32,256\). No information about the
+method used to find the blocks is needed to check the inequality.
+
+\subsection{The exceptional list}\label{exception}
+One list from the case of many doubles remains. Its first labels are
+\begin{equation}\label{exceptionwords}
+\begin{gathered}
+40,\ 135,\ 184,\ 192,\ 238,\ 256,\ 260,\ 288,\ 360,\ 365,\ 365,\ 384,\\
+384,\ 390,\ 430,\ 438,\ 438,\ 455,\ 455,\ 504,\ 504,\ 511,\ 511 .
+\end{gathered}
+\end{equation}
+Distinguish the unique slot labelled 192. Its second form \(v\) and direct
+output \(Z\) must be the same in each of the four evaluations in
+Table~\ref{four}. The first evaluation is the row reversal from the
+introduction. Exactly nine slots survive.
+
+\begin{table}[ht]
+\caption{All four inputs hit the distinguished slot. The last column counts
+the pairs \((v,Z)\) passing \eqref{onetest} through that row, starting with
+all \(512^2\) pairs, zeros included.}\label{four}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+First input \(Q\)&Hits \(h_Q\)&Rank \(r_Q\)&Pairs left\\
+\midrule
+\(J=84\)&9&9&\(130\,816\)\\
+\(K=95\)&9&9&\(66\,304\)\\
+\(L=186\)&6&6&448\\
+\(N=83\)&7&6&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here is a proof of the final zero that avoids the pair enumeration.
+With \(R=224\), direct multiplication over \(\F\) gives
+\begin{equation}\label{identities}
+ J^{-1}=J,\qquad K^{-1}=244,\qquad LRL=L,\qquad
+                N(J+K^{-1}+R)L=0 .
+\end{equation}
+\newpage
+In the first three rows of Table~\ref{four} the number of hits is the
+rank. In particular \(Z\in\im M_L\), so \(LRZ=Z\).
+Lemma~\ref{saturation} gives
+\[
+                v(JZ)=v(K^{-1}Z)=v(RZ)=1 .
+\]
+Their arguments sum to \(X=(J+K^{-1}+R)Z\). Then \(v(X)=1\) but \(NX=0\)
+by \eqref{identities}. The last test has one spare hit. The second part
+of Lemma~\ref{saturation} forces \(Z\in\im M_N\).
+
+Every column of \(Z\) now lies in both column spaces of \(L\) and \(N\).
+Their intersection is the line generated by \((1,0,1)^\T\). Multiplication
+by \(J\) sends this line into the kernel of \(L\). Thus \(LJZ=0\).
+The tight evaluation at \(L\) says that \(v\) vanishes on this kernel,
+contradicting \(v(JZ)=1\).
+
+\begin{proof}[Proof of \thm{leg}]
+Proposition~\ref{column} gives \(n\geq22\). Suppose an active length-23
+formula had a leg costing at most twelve. Rotate that leg into first
+position. Table~\ref{cases} and Propositions~\ref{lowcover}
+and \ref{highcover} take its list either to the crossed arms of
+Lemma~\ref{arms} or to a listed obstruction. A completion survives
+every permitted change of frame and every simultaneous permutation of
+slots. Lemma~\ref{block} and the four evaluations just proved exclude
+all the listed possibilities. This proves the length-23 assertion.
+At length 22 with at most thirteen gates, a repeated label leads to
+the short lists, all excluded by the block test. With no repetitions,
+splitting the last gate as in \sect{split} gives the length-23
+contradiction.
+\end{proof}
+
+\subsection{Where the bound leaves the problem}
+If \(C=53\), all products must remain active in parity. The preparations
+must cost 13 each and the decoder 27. Moreover, all three forward binary
+minima must equal 13. At cost 54 all slots must again be active. Exactly
+one of the stage lengths \(13,13,27\) increases by one. The two
+corresponding unchanged forward minima equal 13, while the third is
+either 13 or 14. These conclusions follow by equality or one unit of
+slack in \eqref{total} and \eqref{sumcases}.
+
+The second preparation of \app{circuit} gives an active leg costing
+thirteen even before reduction, so a uniform lower bound of fourteen
+on a single leg is impossible. Can three legs of minimum thirteen
+belong to the \emph{same} binary formula? Even a positive answer would
+leave the signed integer realization to be found. Our bounds allow \(C_{23}\)
+to be \(53\), \(54\) or \(55\).
+
+\section{What is checked by machine}\label{verification}
+
+The argument uses two kinds of finite check. A proposed obstruction can
+be verified by an identity or a strict inequality. An assertion that there
+are no other cases requires a coverage argument. This distinction matters
+even when the output of a search is empty.
+
+\lead{The formal implication}
+The Lean theorem \texttt{Mission53.Run.interval} uses two explicit
+arguments, \texttt{Mission53.RR.Q321.Used167} and
+\texttt{Mission53.RR.Grid.Exhaustive}. Given them, it bounds every
+correct signed program on arbitrary integer matrices, verifies a signed
+program of cost 55 and proves the existence of a minimum in the interval.
+The weighted lower bound follows even when correctness is assumed only
+on the 81 matrix-unit pairs. The corresponding statement for coefficient
+identities is \texttt{Mission53.RR.Reduced.interval}. The formal conversion
+between the two descriptions preserves each gate list. The proof of
+\texttt{Mission53.Run.upper} needs neither argument.
+
+\lead{The cited input}
+The first argument consists precisely of the inequalities of
+Table~\ref{cited} in the sense of \sect{input}. The correspondence with
+the external theorem statements is described in \app{authority}.
+The kernel checks the remaining table deductions, including the
+enumeration in \app{quotient}. We cite the underlying restricted rank
+proofs. We did not rebuild their separate Lean and Mathlib project
+\cite{rrcode}, or the later rank-23 project described in
+\cite[\S5]{trr}.
+
+\lead{The finite input}
+Table~\ref{interface} gives the four inclusions in the second argument.
+Their conclusions concern the list up to a frame and a permutation of
+slots. The formal reduction reaches these hypotheses from an actual
+program. The three circuit cases carry a schedule of fresh values,
+including its exact count of helpers. The formal schedule prioritizes
+mandatory values, then the greatest available true singleton, then the
+least available true helper. The program used for the enumeration
+reverses the last two numeric preferences within their respective roles.
+Lemma~\ref{follow} works from the underlying set of computed values,
+so it also covers a list supplied by the formal schedule.
+
+\begin{table}[ht]
+\caption{The targets of the four inclusions. The names identify the
+literal Lean lists. In particular \texttt{Short} contains 23-slot lists.
+The extra evaluation in the third row is \eqref{exceptionwords}.}\label{interface}
+\centering
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Field&Case&Gate limit&Target&Lists\\
+\midrule
+\texttt{ordinary}&Two to five doubles&12&\texttt{Short}, \texttt{Extras}&\(47\,462+107\)\\
+\texttt{triple}&One triple&12&\texttt{Triples}&730\\
+\texttt{high}&At least six doubles&None&\texttt{Direct}, exception&\(30\,594+1\)\\
+\texttt{short}&22 slots, repeated&13&\texttt{Doubles}&92\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+More precisely, the 23-slot hypotheses require nonzero nine-bit labels
+and the active capacities in every frame, with the configuration of
+Lemma~\ref{arms} forbidden in every frame. The high case explicitly
+excludes all frames containing the six specified doubles. The short
+case requires the capacities after duplicating any one slot, as in
+\sect{activecaps}. The circuit cases require the standard tap and mark
+representatives, the multiplicity ranges and the helper bounds of
+Table~\ref{cases}. Thus the enumeration may retain extra lists whenever
+it omits a hypothesis. It cannot use a property of a completed tensor
+which does not follow from those hypotheses.
+
+For a strict certificate discard its low 32-bit position tag. The
+remaining base-512 digits, least significant first, are 23 labels, nine
+blocks and nine inverse rows. The short case drops a final padding label
+1. The formal check even allows for this extra contribution before
+dropping it. The kernel proves the obstruction for every listed
+certificate and the separate exceptional list. It does not execute the
+search or prove the four inclusions. The external evidence for these
+inclusions is the exhaustive generation and comparison in
+Sections~\ref{low} and \ref{high}.
+
+\subsection*{Data and code availability}
+The v1 deposit at \mbox{\doi{10.5281/zenodo.25701317}} contains this paper and its companion,
+\texttt{lower-bound-53-additions-v1-companion.zip}. See \texttt{evidence/README.md} for instructions.
+Start with \texttt{evidence/quick.py} for the printed circuit and examples.
+The full enumeration starts at \texttt{evidence/coverage/cover.py}. Full verification uses Python, C++20,
+Lean 4.36.0 and the original archive \cite{rrcode}. The six modules
+from \cite{addlb} used here are included.
+
+\subsection*{Contributions and use of AI}
+{\hyphenpenalty=10000\spaceskip=.32em plus .18em minus .13em
+I directed the research and used OpenAI Codex (GPT-6.3 Astra) and ChatGPT
+in developing mathematical arguments, designing and implementing the
+computations, Lean formalization, verification, literature review,
+manuscript preparation and internal review. I take responsibility for
+the manuscript and its claims.\par}
+\vspace{\baselineskip}
+
+\appendix
+\section{The restricted inequalities}\label{authority}
+
+\subsection{What is being cited}
+The index in this paper is the position of an entry in the literal
+\texttt{wang\_table} of Rudich and Rousseau \cite{rrcode}. The column
+called dimension in Table~\ref{cited} is \(\dim S_i\). The dimension
+of the space of allowed first inputs is \(9-\dim S_i\).
+
+\begin{table}[!ht]
+\caption{The 167 indices cited directly. Ranges include both endpoints.
+Each entry means the lower bound at that index, with its own ordered
+condition basis.}\label{cited}
+\centering\small
+\begin{tabular}{@{}rrp{.768\linewidth}@{}}
+\toprule
+Dimension&Count&Indices\\
+\midrule
+8 & 3 & 1--3 \\
+7 & 6 & 4, 5, 7, 10, 11, 14 \\
+6 & 28 & 18, 20, 23--25, 27--29, 31, 33, 35, 36, 40, 41, 45, 47, 50, 57, 62--64, 68, 70, 79, 82--85 \\
+5 & 65 & 88, 91, 92, 96, 97, 100, 101, 109, 111, 113, 117, 122, 123, 125--127, 132, 133, 137, 142, 145, 146, 152, 159--162, 164, 166, 173, 175, 178, 180--182, 184, 185, 188, 194--196, 201, 206--214, 216--218, 221, 225, 229, 230, 232, 235--238, 240, 244 \\
+4 & 35 & 254, 269, 280, 282, 283, 285, 287, 289, 290, 296, 301, 306, 308--310, 312, 314, 316, 322, 334, 335, 352--354, 357--359, 362, 366--368, 372, 373, 376, 381 \\
+3 & 19 & 415, 417, 429--434, 454, 456--458, 460, 463, 464, 470, 472, 474, 477 \\
+2 & 9 & 480, 484--491 \\
+1 & 2 & 493, 494 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The theorem \texttt{table\_is\_the\_campaign\_table} in
+\texttt{FullTable\_02\_Theorems} identifies the ordered table.
+The definition \texttt{conditions\_of\_element} in
+\texttt{FullTable\_03\_Defs} converts a basis at that index to
+matrices using \eqref{mask}. The statements in
+\texttt{FullTable\_03\_Theorems} come in groups by dimension.
+The selected components lie in twelve such groups. For 134 indices we
+use the lower conjunct of \texttt{TableExactly} and for 33 we use
+\texttt{TableAtLeast} directly. For example, the condition basis at
+index 3 is \(1,2,8,20,32,68,128,256\). Its common kernel is
+\(\{0,84\}\), as in \sect{openingexample}.
+
+To identify the quantity bounded, start with
+\texttt{FullTable\_02\_Defs}. Its definitions use matrices over
+\(\Z/2\Z\). They test
+each condition by summing entrywise products and require the ordinary
+matrix product for all inputs satisfying the conditions on the first
+matrix. A decomposition there is a list of triples of integer matrices.
+It is tested by running a program formed from the list.
+
+Given masks \(u_t,v_t,w_t\) for a proposed restricted formula, take
+integer entries zero or one in the first two matrices. Put bit \(3k+i\)
+of \(w_t\) at cell \((i,k)\) of the third. The program in
+\texttt{FullTable\_01\_Defs} reads the inputs, forms zero, and for each
+column accumulates two weighted sums before multiplying them.
+After any prefix of the weights the accumulator is the dot product on
+that prefix. This follows by adding the next weighted entry. The same
+induction on the list of products gives at cell \((i,k)\)
+\[
+           \sum_t \pair{u_t}{A}\pair{v_t}{B}(w_t)_{ki}.
+\]
+This calculation is also expressed by
+\texttt{FullTable.Blocks.program\_output\_apply} in the source.
+The column count is unchanged. Conversely reducing the integer triples
+entrywise and transposing the output labels gives back the mask version.
+These arguments allow repeated and zero labels, including the empty
+list of products.
+
+The companion specializes the emitted operations to Boolean XOR and AND.
+The theorem \texttt{Cited.source\_iff} proves the equivalence of the
+selected specialized statements and \texttt{Used167}.
+The check regenerates the table and theorem types from the cited archive.
+Identifying Boolean arithmetic with \(\Z/2\Z\), using the source table
+equality and accepting the cited proofs are the external steps. The
+selection of 167 statements concerns direct citations. The proofs in
+\cite{rrcode} may share intermediate bounds.
+
+\subsection{Verifying the deductions}\label{deductions}
+There are \(2\,003\) changes of frame in the containment and covering
+steps of Proposition~\ref{column}. For each target \(i\) and each
+specified earlier index \(j\), close the transformed basis of \(S_j\)
+under XOR to obtain \(T\). Check \(j<i\) and \(S_i\subseteq T\).
+For one space check \(r_j\geq r_i\). For \(b>1\) spaces check that
+the union contains all 512 masks and that the sum of the \(b\) lower
+bounds, with repetitions, exceeds \((b-1)(r_i-1)\).
+These are exactly the tests required by \eqref{cover}.
+
+For example, \(S_{303}=\langle1,10,84,160\rangle\).
+Table~\ref{cover303} gives all seventeen spaces needed here.
+Each pair \(P,Q\) means \(P S_j Q^\T\), using masks for the matrices.
+An asterisk means transpose the elements of \(S_j\) first.
+
+\begin{table}[!ht]
+\centering
+\caption{A cover for class 303. A pair \(P,P\) appears once for each
+listed value of \(P\).}\label{cover303}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+\(j\)&\(r_j\)&Pairs of matrices\\
+\midrule
+2&6&\((140,140)\)\\
+127&17&\((273,161),(273,183),(161,273)^*,(177,305)^*\)\\
+180&16&\((P,P)\) for \(P=275,279,307,311\)\\
+208&17&\((P,P)\) for \(P=273,277,305,309\)\\
+211&17&\((P,P)\) for \(P=273,277,305,309\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sum is \(6+4(17+16+17+17)=274>16\cdot17\), so
+\(R(S_{303})\geq18\). For the point \(S_{492}=\langle1\rangle\) the
+cover uses \(1,2,6,12,36,24,48\) spaces of classes
+\(1,478,479,480,481,482,483\), respectively. Their sum of bounds is
+\(2\,433\), just one above \(128\cdot19\).
+
+Entries \(421,444,461,467,482,483,492\) depend on 303, and
+\(447,453,469,483,492\) on 321. Thus both enter the point bound at 492.
+Tomar \cite[\S9.2]{tomar} proves \(R(S_i)\geq19\) for \(i=303,321\).
+We need only 18 at each and derive it independently from earlier entries,
+by the cover above for 303 and by \app{quotient} for 321.
+
+\clearpage
+\section{The quotient at class 321}\label{quotient}
+
+This appendix gives the finite calculation for the one nontrivial
+entry left over after the citations, containments and covers at nonzero
+spaces. The argument applies to full formulas of \emph{any} length.
+Table~\ref{bases} collects the earlier inequalities used here. Taking
+those inequalities as given, one can check the whole quotient calculation
+from the tables in this appendix.
+
+\subsection{Reducing to seventeen slots}
+Let
+\[
+ S=S_{321}=\langle1,10,160,306\rangle,\qquad
+ V=\langle2,4,16,32,64\rangle .
+\]
+Reduce a mask by clearing bits \(0,3,7,8\) with the four generators
+of \(S\), respectively. No generator affects another of these four
+bits. Thus \(\Mat=S\oplus V\) and the reduction \(\pi\) gives a unique
+representative in \(V\). The perpendicular space would be a poor
+choice of representatives since \(S\cap S^\perp=\{0,170\}\).
+
+Suppose \(N_u(S)\leq17\). A single earlier bound forces equality.
+Class 132 has basis \(1,2,12,160,304\) and bound 17. With masks
+\(P=275\), \(Q=417\), the basis maps by \(PYQ^\T\) to
+\(1,4,15,310,402\). Its span is \(S+\langle4\rangle\).
+At least seventeen slots are outside that span and therefore outside
+\(S\). In particular none of the seventeen can project to 4.
+
+Keep all seventeen nonzero projected labels, with repetitions. For
+any transformed earlier space \(T\supset S\) of class \(j\), impose
+\begin{equation}\label{cuts}
+   \#\{t:\pi(u_t)\in (T\cap V)\setminus\{0\}\}\ \leq\ 17-r_j .
+\end{equation}
+Indeed \(T\) contains the whole fiber \(x+S\) for every counted
+representative \(x\). At least \(r_j\) of the seventeen slots must lie
+outside \(T\). Table~\ref{moves} gives the 89 choices of \(T\). For each entry, span the transformed basis
+in Table~\ref{bases}, check containment of \(S\) and intersect with \(V\).
+The 27 indices are at most 218 and their deductions use 21 direct
+citations. In particular none can rely on the point bound at 492.
+
+\begin{table}[!ht]
+\caption{The earlier spaces used at class 321. The entries in each basis
+are masks in the original nine coordinates. The bound \(r_j\) counts
+products outside that space.}\label{bases}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrlrrl@{}}
+\toprule
+\(j\)&\(r_j\)&Basis of \(S_j\)&\(j\)&\(r_j\)&Basis of \(S_j\)\\
+\midrule
+\basisrow{1}{3}{1,2,4,8,16,32,64,128} & \basisrow{150}{16}{1,10,16,68,258} \\
+\basisrow{2}{6}{1,2,4,8,16,64,160,256} & \basisrow{154}{15}{1,10,16,96,288} \\
+\basisrow{3}{9}{1,2,8,20,32,68,128,256} & \basisrow{172}{16}{1,10,20,160,256} \\
+\basisrow{7}{9}{1,2,4,8,16,96,256} & \basisrow{185}{16}{1,10,32,84,400} \\
+\basisrow{10}{12}{1,2,8,16,68,160,256} & \basisrow{188}{16}{1,10,32,128,274} \\
+\basisrow{11}{12}{1,2,8,20,32,68,128} & \basisrow{192}{15}{1,10,32,128,340} \\
+\basisrow{12}{9}{1,2,8,20,32,128,256} & \basisrow{200}{16}{1,10,32,132,338} \\
+\basisrow{13}{12}{1,2,8,20,68,160,256} & \basisrow{202}{17}{1,10,68,160,304} \\
+\basisrow{14}{12}{1,2,8,20,96,128,256} & \basisrow{204}{17}{1,10,68,176,274} \\
+\basisrow{16}{12}{1,2,12,32,80,148,256} & \basisrow{207}{17}{1,10,84,160,258} \\
+\basisrow{17}{14}{1,10,20,32,68,128,262} & \basisrow{209}{16}{1,10,84,160,288} \\
+\basisrow{64}{16}{1,10,16,68,160,258} & \basisrow{211}{17}{1,10,84,160,292} \\
+\basisrow{116}{15}{1,2,8,160,304} & \basisrow{218}{17}{1,10,96,132,310} \\
+\basisrow{132}{17}{1,2,12,160,304} &  & &  \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\caption{The 89 inequalities for class 321. A triple \(j\mid P,Q\)
+specifies \(T=P S_j Q^\T\), with \(j^*\) indicating a transpose of
+\(S_j\) first. The two matrices are given by their masks. Each triple
+can be used independently.}\label{moves}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+\transport{116}{273}{273}{} & \transport{12}{270}{161}{} & \transport{207}{279}{311}{} & \transport{13}{95}{95}{} & \transport{3}{84}{359}{} \\
+\transport{132}{275}{417}{} & \transport{7}{267}{298}{} & \transport{185}{500}{445}{} & \transport{13}{87}{92}{} & \transport{11}{92}{266}{} \\
+\transport{132}{279}{177}{} & \transport{1}{266}{84}{} & \transport{14}{372}{233}{} & \transport{11}{84}{266}{} & \transport{3}{84}{394}{} \\
+\transport{150}{266}{298}{} & \transport{132}{161}{311}{*} & \transport{13}{84}{95}{} & \transport{3}{84}{298}{} & \transport{14}{397}{339}{} \\
+\transport{154}{281}{282}{} & \transport{132}{177}{279}{*} & \transport{200}{277}{279}{*} & \transport{3}{84}{461}{} & \transport{2}{85}{85}{} \\
+\transport{172}{279}{305}{} & \transport{202}{163}{163}{} & \transport{13}{95}{84}{} & \transport{14}{431}{351}{} & \transport{3}{84}{442}{} \\
+\transport{172}{311}{273}{} & \transport{204}{161}{183}{} & \transport{13}{87}{87}{} & \transport{3}{84}{266}{} & \transport{14}{309}{311}{} \\
+\transport{188}{273}{273}{} & \transport{172}{92}{87}{} & \transport{17}{85}{299}{} & \transport{2}{93}{93}{} & \transport{14}{181}{303}{} \\
+\transport{192}{277}{277}{} & \transport{64}{106}{103}{} & \transport{14}{277}{279}{} & \transport{16}{171}{239}{} & \transport{12}{84}{85}{} \\
+\transport{185}{445}{500}{*} & \transport{172}{84}{95}{} & \transport{14}{165}{271}{} & \transport{3}{84}{500}{} & \transport{3}{84}{85}{} \\
+\transport{200}{279}{277}{} & \transport{64}{98}{111}{} & \transport{12}{84}{95}{} & \transport{3}{84}{334}{} & \transport{2}{93}{177}{} \\
+\transport{188}{305}{305}{} & \transport{13}{273}{311}{} & \transport{3}{84}{95}{} & \transport{2}{93}{86}{} & \transport{2}{161}{85}{} \\
+\transport{192}{309}{309}{} & \transport{14}{143}{99}{} & \transport{2}{85}{161}{} & \transport{2}{85}{94}{} & \transport{7}{266}{271}{*} \\
+\transport{12}{302}{177}{} & \transport{14}{141}{111}{} & \transport{2}{161}{95}{} & \transport{185}{460}{397}{} & \transport{1}{84}{266}{} \\
+\transport{200}{311}{309}{} & \transport{209}{277}{277}{} & \transport{218}{275}{275}{} & \transport{13}{92}{87}{} & \transport{2}{141}{143}{} \\
+\transport{11}{266}{84}{} & \transport{10}{266}{298}{} & \transport{211}{239}{207}{} & \transport{14}{348}{241}{} & \transport{218}{307}{307}{} \\
+\transport{185}{397}{460}{*} & \transport{10}{85}{85}{} & \transport{200}{309}{311}{*} & \transport{2}{92}{87}{} & \transport{211}{247}{215}{} \\
+\transport{11}{266}{92}{} & \transport{2}{140}{140}{} & \transport{17}{93}{267}{} & \transport{2}{84}{95}{} &  \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The 31 one-dimensional quotient tests give the following maximum
+multiplicities.
+\[
+\begin{array}{c|l}
+ 0&4,6,64,66,68,70,86,100,102,116,118\\
+ 1&16,20,22,32,36,38,48,52,54,80,82,84,96,98,112,114\\
+ 2&2,18,34,50
+\end{array}
+\]
+Make a list of the \(16+2\cdot4=24\) allowed copies, treating the
+two copies of a repeated value as distinct for the moment. Delete
+each of the \(\binom{24}{7}=346\,104\) seven-element subsets of
+positions in turn. Retain a choice if its remaining seventeen entries
+satisfy every inequality \eqref{cuts}. There are 296 choices.
+Sorting the remaining masks in increasing order and removing duplicate
+tuples gives 99 lists. This enumerates every permitted multiset because
+each is obtained by deleting surplus copies. The Lean proof checks
+the same inclusion by branching on the multiplicity of each word.
+Each rejected branch must fail a size or capacity test.
+
+\clearpage
+\subsection{Blocks on the quotient}
+Use Lemma~\ref{block} with \(F\) vanishing on \(S\). Then
+\(F(u_t)=F(\pi(u_t))\), including for a discarded slot, whose
+contribution is zero. Table~\ref{operators} specifies thirty maps
+by their values on the five basis vectors of \(V\). To check a row,
+extend linearly by
+\[
+                   F(Y)=F(\pi(Y))
+\]
+and form \(\mathcal F\) from the nine values \(F(E_{ij})\). Each
+\(\mathcal F\) has rank nine.
+
+\begin{table}[!ht]
+\caption{Thirty choices of \(F\). Each tuple gives the five masks
+\(F(2), F(4), F(16), F(32), F(64)\) in that order.}\label{operators}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\qop{0,412,380,324,187} & \qop{182,263,182,181,64} & \qop{360,46,351,368,312} \\
+\qop{3,368,179,176,50} & \qop{195,112,427,104,108} & \qop{400,414,274,89,139} \\
+\qop{5,460,33,161,35} & \qop{195,173,194,119,258} & \qop{412,216,40,436,52} \\
+\qop{32,278,422,287,177} & \qop{203,9,459,203,40} & \qop{413,66,429,98,493} \\
+\qop{40,494,12,174,34} & \qop{246,198,246,7,184} & \qop{441,398,63,406,2} \\
+\qop{54,388,50,461,498} & \qop{257,276,262,305,201} & \qop{446,248,403,246,147} \\
+\qop{56,458,250,450,313} & \qop{260,52,474,238,495} & \qop{466,400,465,147,101} \\
+\qop{68,45,320,443,123} & \qop{260,274,303,59,341} & \qop{472,411,501,475,38} \\
+\qop{128,217,152,485,101} & \qop{263,175,389,306,290} & \qop{475,504,475,478,389} \\
+\qop{150,113,214,145,131} & \qop{287,132,260,388,390} & \qop{490,373,29,503,456} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For each of the 99 lists take the smallest sum of the seventeen
+ranks over these thirty choices. Eight lists give 25 and another 75
+give 26. The block test excludes all 83. The remaining minima are
+27 on fourteen lists and 28 on two.
+
+\lead{One certificate by hand}
+The first tuple is \((0,412,380,324,187)\). Thus \(F(2)=0\)
+and \(F(4)=412\). Since \(1,10,160,306\) lie in the kernel,
+\[
+ F(1)=0,\quad F(8)=F(2),\quad F(128)=F(32),\quad
+ F(256)=F(2)\oplus F(16)\oplus F(32).
+\]
+Consequently the nine blocks are \(0,0,412,0,380,324,187,324,56\).
+Encode a row of nine bits with its first entry least significant.
+The rows of the block matrix and of its inverse are respectively
+\[
+\begin{array}{r@{\quad}l}
+ \mathcal F & (256,192,384,288,56,360,35,455,42),\\
+ \mathcal F^{-1} & (367,294,202,47,54,9,7,5,1).
+\end{array}
+\]
+For instance row 5 of the inverse selects rows 0 and 3 of the matrix,
+giving \(256\oplus288=32\), the sixth unit.
+Here is one of the seventeen-slot tests, with the contribution of
+each occurrence shown below it.
+\[
+\setlength{\arraycolsep}{3.5pt}
+\begin{array}{c|rrrrrrrrrrrrrrrrr}
+ x&2&2&18&18&32&34&34&36&38&48&50&50&52&54&84&96&112\\
+ \rank F(x)&0&0&3&3&2&2&2&1&1&1&1&1&2&2&2&1&2
+\end{array}
+\]
+The sum is 26. Even if arbitrarily many more slots had first labels
+in \(S\), they could not supply the missing unit of rank.
+
+\clearpage
+\subsection{The last sixteen lists}
+Sort the remaining sixteen tuples lexicographically. Table~\ref{probes}
+gives a distinguished projected label and the first inputs to use on
+each. Choose a single original occurrence above that label. Every test
+matrix \(Q\) in its row belongs to \(S^\perp\) and hits the occurrence.
+The hits depend only on the projection, since adding a member of \(S\)
+does not change any tested pairing. A single pair of companion factors
+must pass all the tests in that row.
+
+\begin{table}[!ht]
+\caption{The scalar tests at class 321. Number the sixteen surviving
+sorted tuples from one. All numbers after the first column are masks.}
+\label{probes}
+\centering\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+List&Label&First inputs \(Q\)\\
+\midrule
+1--4 & 32 & \(174, 234, 244, 442, 484\) \\
+5 & 114 & \(234, 244, 266, 442, 64\) \\
+6 & 18 & \(174, 234, 244, 276\) \\
+7 & 96 & \(94, 174, 334, 340, 64\) \\
+8 & 16 & \(94, 180, 244, 340\) \\
+9 & 32 & \(234, 244, 442, 484, 446\) \\
+10 & 48 & \(94, 174, 340, 484, 90\) \\
+11 & 32 & \(174, 244, 442, 484, 506\) \\
+12 & 18 & \(174, 234, 244, 336\) \\
+13 & 54 & \(174, 244, 266, 442, 4\) \\
+14 & 48 & \(94, 234, 340, 484, 30\) \\
+15 & 36 & \(94, 234, 334, 340, 4\) \\
+16 & 16 & \(94, 240, 244, 340\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, the first tuple is
+\[
+         2,2,16,18,18,32,34,34,36,38,48,50,50,52,96,112,114 .
+\]
+Distinguish its occurrence of 32. For \(Q=174\) the nine hits are
+at \(2,2,18,18,32,38,48,96,112\), with repetitions counted.
+For a direct check, try every pair of nine-bit masks \(v,Z\).
+For each test form the nine columns
+\[
+              QE_{ij}+v_{ij}Z,\qquad 0\leq i,j<3 .
+\]
+By \eqref{onetest} their rank must be less than the number of hits.
+No pair passes an entire row. On list 1 the five tests leave successively
+\(130\,816\), \(66\,304\), \(33\,600\), \(16\,576\) and zero pairs.
+
+The formal certificates use a smaller calculation. Fix \(Z\), leaving
+\(v\) unknown. Every test has zero or one spare hit. Apply
+Lemma~\ref{saturation}. For a tight test require image membership,
+evaluate \(v\) to one on a preimage of \(Z\), and to zero on a kernel
+basis. With one spare hit and failed image membership require the
+kernel equations alone. Encode \(v(X)=b\) by the integer \([X]+512b\).
+An XOR of equations equal to 512 would assert \(v(0)=1\).
+Of the \(16\cdot512=8\,192\) choices of list and \(Z\), exactly
+\(5\,376\) fail a required image test. Each of the other \(2\,816\)
+has such an inconsistent subset of equations.
+
+This exhausts the projection of every proposed counterexample.
+Consequently \(N_u(S_{321})\geq18\), as required.
+
+\clearpage
+\section{A signed circuit with 55 additions}\label{circuit}
+
+The search for this circuit started from Andrew Perminov's
+\texttt{cr58\_cn122} formula, also used in \cite{ki}. See \texttt{evidence/SOURCES.md}
+for the circuit record and its provenance. The upper bound was already
+known \cite{ki,side}. We do not claim inequivalence.
+
+Write \(a_{3i+j}=A_{ij}\) and \(b_{3i+j}=B_{ij}\) for \(0\leq i,j<3\).
+Within each family, indices name wires starting at zero. Compute the
+first two columns below in order down the page. The selection table
+then specifies \(z_0,\ldots,z_{22}\), the 23 products. Finally compute
+the third column and then the fourth, again downwards. Each displayed
+assignment in these four columns costs one.
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}\small
+\renewcommand{\arraystretch}{1.19}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Left input&Right input&Decoder&Decoder, continued\\
+\midrule
+\gate{a}{9}{}{8}{+}{7}     & \gate{b}{9}{-}{4}{+}{3}    & \gate{z}{23}{-}{18}{-}{7}  & \gate{z}{37}{-}{8}{+}{24}  \\
+\gate{a}{10}{}{7}{+}{6}    & \gate{b}{10}{}{9}{-}{6}    & \gate{z}{24}{}{23}{-}{5}   & \gate{z}{38}{}{37}{-}{33}  \\
+\gate{a}{11}{}{8}{+}{2}    & \gate{b}{11}{-}{10}{+}{0}  & \gate{z}{25}{-}{10}{+}{24} & \gate{z}{39}{}{4}{+}{20}   \\
+\gate{a}{12}{-}{11}{+}{0}  & \gate{b}{12}{}{11}{-}{4}   & \gate{z}{26}{}{11}{+}{25}  & \gate{z}{40}{}{39}{-}{29}  \\
+\gate{a}{13}{}{2}{+}{1}    & \gate{b}{13}{}{12}{-}{5}   & \gate{z}{27}{}{0}{-}{12}   & \gate{z}{41}{}{14}{+}{21}  \\
+\gate{a}{14}{-}{2}{+}{0}   & \gate{b}{14}{-}{13}{+}{0}  & \gate{z}{28}{}{27}{+}{9}   & \gate{z}{42}{}{41}{+}{12}  \\
+\gate{a}{15}{}{14}{+}{10}  & \gate{b}{15}{}{13}{+}{2}   & \gate{z}{29}{}{17}{+}{28}  & \gate{z}{43}{}{3}{+}{15}   \\
+\gate{a}{16}{}{12}{+}{6}   & \gate{b}{16}{}{11}{-}{1}   & \gate{z}{30}{}{16}{+}{26}  & \gate{z}{44}{}{43}{+}{7}   \\
+\gate{a}{17}{}{13}{+}{4}   & \gate{b}{17}{}{16}{-}{7}   & \gate{z}{31}{-}{1}{+}{30}  & \gate{z}{45}{}{2}{-}{26}   \\
+\gate{a}{18}{}{17}{+}{15}  & \gate{b}{18}{}{17}{-}{8}   & \gate{z}{32}{-}{13}{-}{11} & \gate{z}{46}{-}{22}{+}{19} \\
+\gate{a}{19}{}{17}{+}{5}   & \gate{b}{19}{}{18}{-}{2}   & \gate{z}{33}{}{32}{+}{31}  & \gate{z}{47}{}{46}{-}{9}   \\
+\gate{a}{20}{}{18}{-}{0}   & \gate{b}{20}{-}{1}{+}{0}   & \gate{z}{34}{}{25}{+}{29}  & \gate{z}{48}{}{47}{-}{31}  \\
+\gate{a}{21}{}{20}{-}{6}   & \gate{b}{21}{}{20}{-}{18}  & \gate{z}{35}{-}{19}{+}{28} & \gate{z}{49}{}{6}{+}{5}    \\
+\gate{a}{22}{}{18}{+}{3}   &                            & \gate{z}{36}{}{35}{+}{33}  & \gate{z}{50}{}{49}{+}{30}  \\
+\end{tabular}
+\end{center}
+\noindent
+The next table gives the two wire indices for each product.
+For example, \(z_0=a_{18} b_{11}\). All selections have positive sign.
+\begin{center}
+\setlength{\tabcolsep}{2.1pt}\small
+\begin{tabular}{@{}r*{23}{r}@{}}
+\toprule
+\portrow{t}{0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22} \\
+\midrule
+\portrow{a}{18 & 12 & 9 & 3 & 19 & 10 & 6 & 4 & 0 & 15 & 1 & 21 & 4 & 11 & 5 & 5 & 8 & 13 & 20 & 14 & 22 & 3 & 16} \\
+\portrow{b}{11 & 18 & 6 & 2 & 6 & 14 & 15 & 5 & 19 & 10 & 5 & 12 & 4 & 17 & 7 & 8 & 8 & 9 & 13 & 21 & 0 & 1 & 16} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The nine entries of the answer, in row order, are the wires of the decoder with indices
+\[
+\outputwires{34,36,38,40,42,44,45,48,50}.
+\]
+
+\lead{Verification}
+Expanding the two preparation columns gives the forms \(U_t,V_t\).
+Treating the products as independent variables in the decoder gives
+\(D_t\). For instance,
+\[
+  a_{18}=a_0+a_1+a_4+a_6+a_7,\qquad b_{11}=b_0-b_3+b_4+b_6 .
+\]
+In fact \(a_0 b_0\) occurs with coefficient one in
+\(z_0,z_1,z_8,z_{20},z_{22}\) and nowhere else. The first of these
+contributes to output positions 0, 1 and 3 with signs \(+,+,-\).
+The other four products cancel every contribution except that at 0.
+Check all coefficients in the same way. For each \(s,t\in\{0,\ldots,8\}\) start the
+two preparation columns with their respective unit vectors at \(s,t\),
+evaluate the 23 products and read the nine specified wires. They are
+all zero if \(s\bmod3\ne\lfloor t/3\rfloor\). Otherwise the only nonzero
+entry is one at \(3\lfloor s/3\rfloor+(t\bmod3)\).
+These are exactly \eqref{coeff}, over the integers.
+All 23 slots are active modulo two. The two preparations cost 14 and
+13, and the decoder costs 28. The second list therefore attains the
+bound of \thm{leg}.
+
+\begin{thebibliography}{11}
+\small\raggedright
+\setlength{\itemsep}{.45em}
+\bibitem{wang}
+Chengu Wang.
+Automated lower bounds for bilinear complexity over finite fields.
+\arx{2603.07280v11}, 2026.
+
+\bibitem{rr}
+Isaac Rudich and Louis-Martin Rousseau.
+Lower bound of 22 for \(3\times3\) matrix multiplication over the integers.
+\arx{2610.01639v1}, 2026.
+
+\bibitem{rrcode}
+Isaac Rudich and Louis-Martin Rousseau.
+Lower bound of 22 for \(3\times3\) matrix multiplication over the integers
+(Lean proof). Zenodo, v1, 2026. \doi{10.5281/zenodo.23047901}.
+
+\bibitem{tomar}
+Tejasvi Singh Tomar.
+The rank of \(3\times3\) matrix multiplication over \(\F\) is 23.
+\arx{2610.11823v3}, 2026.
+
+\bibitem{trr}
+Tejasvi Singh Tomar, Louis-Martin Rousseau and Isaac Rudich.
+Optimal \(3\times3\) matrix multiplication over \(\Z\).
+\arx{2612.19539v1}, 2026.
+
+\bibitem{addlb}
+Tejasvi Singh Tomar.
+Optimal weight of \(3\times3\) matrix multiplication with 23 products:
+Lean proofs and additions bounds.
+Zenodo, v1.0, 2026. \doi{10.5281/zenodo.24858171}.
+
+\bibitem{ki}
+Samurdhi Karunaratne and Anushka Idamekorala.
+55 additions suffice for \(3\times3\) matrix multiplication at rank 23.
+\arx{2607.28676v1}, 2026.
+
+\bibitem{side}
+Greg Sidebottom.
+A 55-addition rank-23 scheme for \(3\times3\) matrix multiplication
+via exact two-sided minimization.
+\arx{2610.27451v1}, 2026.
+
+\bibitem{nielsen}
+Hugo M{\o}ller Nielsen.
+A 52-addition, rank-23 scheme for exact \(3\times3\) matrix multiplication.
+\arx{2609.06588v1}, 2026.
+
+\bibitem{sp}
+Joshua Stapleton and Andrew Perminov.
+A 51-addition alternative-basis kernel for rank-23 \(3\times3\)
+matrix multiplication. \arx{2609.32388v1}, 2026.
+
+\bibitem{yang}
+Shuxing Yang et al.
+A structural proof of the lower bound 21 for \(3\times3\)
+matrix multiplication over \(\F\).
+\arx{2609.18722v1}, 2026.
+\bibitem{da}
+Ian D'Ambrosio.
+The exact \(\F\)-rank of \(2\times3\) by \(3\times4\) matrix multiplication.
+Zenodo, v1, 2026. \doi{10.5281/zenodo.21895176}.
+
+\bibitem{wang21}
+Chengu Wang.
+A lower bound of 21 for \(3\times3\) matrix multiplication over \(\F\).
+\arx{2609.06725v2}, 2026.
+
+\bibitem{side51}
+Greg Sidebottom.
+51 additions per recursive step for rank-23 \(3\times3\) matrix multiplication,
+machine-checked over arbitrary rings.
+\arx{2611.12907v1}, 2026.
+\end{thebibliography}
+\end{document}
